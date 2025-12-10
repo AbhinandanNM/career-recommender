@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Career Recommender</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .login-container {
+      max-width: 450px;
+      margin: 50px auto;
+    }
+
+    .role-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .role-card {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .role-card:hover {
+      background: #e9ecef;
+      transform: translateY(-3px);
+    }
+
+    .role-card.active {
+      border-color: #667eea;
+      background: #f0f3ff;
+    }
+
+    .role-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .role-name {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .login-form {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .forgot-password {
+      text-align: right;
+      margin-top: 10px;
+    }
+
+    .forgot-password a {
+      color: #667eea;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .signup-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #666;
+    }
+
+    .signup-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .error-message {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <div class="header">
+      <h1>🎓 Career Recommender</h1>
+      <p>Sign in to continue</p>
+    </div>
+
+    <div class="role-selector">
+      <div class="role-card active" data-role="student">
+        <div class="role-icon">👨‍🎓</div>
+        <div class="role-name">Student</div>
+      </div>
+      <div class="role-card" data-role="mentor">
+        <div class="role-icon">👨‍🏫</div>
+        <div class="role-name">Mentor</div>
+      </div>
+      <div class="role-card" data-role="placement_officer">
+        <div class="role-icon">💼</div>
+        <div class="role-name">Placement Officer</div>
+      </div>
+    </div>
+
+    <div class="login-form">
+      <div class="error-message" id="errorMessage"></div>
+
+      <form id="loginForm">
+        <input type="hidden" id="selectedRole" value="student">
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" class="form-control" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+          Sign In
+        </button>
+      </form>
+
+      <div class="signup-link">
+        Don't have an account? <a href="register.html">Sign Up</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Redirect if already logged in
+    redirectIfAuthenticated();
+
+    // Role selection
+    const roleCards = document.querySelectorAll('.role-card');
+    const selectedRoleInput = document.getElementById('selectedRole');
+
+    roleCards.forEach(card => {
+      card.addEventListener('click', () => {
+        roleCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selectedRoleInput.value = card.dataset.role;
+      });
+    });
+
+    // Form submission
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const expectedRole = selectedRoleInput.value;
+      const errorDiv = document.getElementById('errorMessage');
+
+      errorDiv.style.display = 'none';
+
+      try {
+        const response = await API.login({ email, password });
+
+        if (response.success) {
+          // Verify role matches
+          if (response.user.role !== expectedRole) {
+            errorDiv.textContent = `This account is registered as ${response.user.role}, not ${expectedRole}. Please select the correct role.`;
+            errorDiv.style.display = 'block';
+            return;
+          }
+
+          // Save authentication
+          saveAuth(response.token, response.user);
+
+          // Redirect based on role
+          window.location.href = getDashboardUrl();
+        } else {
+          errorDiv.textContent = response.message || 'Login failed';
+          errorDiv.style.display = 'block';
+        }
+      } catch (error) {
+        errorDiv.textContent = error.message || 'Login failed. Please check your credentials.';
+        errorDiv.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+
+</html>

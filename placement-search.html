@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Candidates - Placement Officer</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .placement-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .search-filters {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .candidate-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .candidate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .candidate-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .cgpa-badge {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .candidate-details {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            color: #666;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .skill-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            background: #f0f3ff;
+            color: #667eea;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+
+    <div class="container">
+        <div class="placement-header">
+            <h1>🏢 Search Candidates</h1>
+            <p id="officerEmail"></p>
+        </div>
+
+        <div class="search-filters">
+            <h3>Filter Candidates</h3>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="skillsFilter">Skills</label>
+                    <input type="text" id="skillsFilter" class="form-control" placeholder="e.g., Python, Java">
+                </div>
+                <div class="form-group">
+                    <label for="degreeFilter">Degree</label>
+                    <select id="degreeFilter" class="form-control">
+                        <option value="">All Degrees</option>
+                        <option value="B.Tech">B.Tech</option>
+                        <option value="M.Tech">M.Tech</option>
+                        <option value="BCA">BCA</option>
+                        <option value="MCA">MCA</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="yearFilter">Graduation Year</label>
+                    <input type="number" id="yearFilter" class="form-control" placeholder="e.g., 2024">
+                </div>
+                <div class="form-group">
+                    <label for="cgpaFilter">Minimum CGPA</label>
+                    <input type="number" id="cgpaFilter" class="form-control" step="0.1" placeholder="e.g., 7.0">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="searchCandidates()">Search Candidates</button>
+        </div>
+
+        <div id="resultsContainer">
+            <p style="text-align: center; color: #666;">Use filters above to search for candidates</p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        requireRole('placement_officer');
+        const user = getCurrentUser();
+        document.getElementById('officerEmail').textContent = user.email;
+
+        async function searchCandidates() {
+            const filters = {
+                skills: document.getElementById('skillsFilter').value,
+                degree: document.getElementById('degreeFilter').value,
+                graduationYear: document.getElementById('yearFilter').value,
+                minCgpa: document.getElementById('cgpaFilter').value
+            };
+
+            document.getElementById('resultsContainer').innerHTML = '<p style="text-align: center;">Searching...</p>';
+
+            try {
+                const response = await API.searchCandidates(filters);
+                if (response.success && response.candidates && response.candidates.length > 0) {
+                    displayCandidates(response.candidates);
+                } else {
+                    document.getElementById('resultsContainer').innerHTML =
+                        '<p style="text-align: center; color: #666;">No candidates found matching your criteria</p>';
+                }
+            } catch (error) {
+                document.getElementById('resultsContainer').innerHTML =
+                    `<p style="text-align: center; color: #dc3545;">Error: ${error.message}</p>`;
+            }
+        }
+
+        function displayCandidates(candidates) {
+            const html = candidates.map(candidate => {
+                const skills = Array.isArray(candidate.skills) ? candidate.skills :
+                    (typeof candidate.skills === 'string' ? JSON.parse(candidate.skills || '[]') : []);
+
+                return `
+                    <div class="candidate-card">
+                        <div class="candidate-header">
+                            <div class="candidate-name">${candidate.first_name} ${candidate.last_name}</div>
+                            <div class="cgpa-badge">CGPA: ${candidate.cgpa}</div>
+                        </div>
+                        <div class="candidate-details">
+                            <div>📧 ${candidate.email}</div>
+                            <div>🎓 ${candidate.degree} - ${candidate.branch}</div>
+                            <div>📅 Class of ${candidate.graduation_year}</div>
+                            <div>🏫 ${candidate.college}</div>
+                        </div>
+                        ${skills.length > 0 ? `
+                            <div style="margin-top: 15px;">
+                                <strong>Skills:</strong>
+                                <div class="skills-list">
+                                    ${skills.map(skill => `<span class="skill-badge">${skill}</span>`).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="action-btns">
+                            <button class="btn btn-primary" onclick="sendMessage(${candidate.user_id}, '${candidate.first_name} ${candidate.last_name}')">
+                                Send Message
+                            </button>
+                            <button class="btn btn-secondary" onclick="viewProfile(${candidate.user_id})">
+                                View Full Profile
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('resultsContainer').innerHTML = `
+                <p style="color: #666; margin-bottom: 20px;">Found ${candidates.length} candidate(s)</p>
+                ${html}
+            `;
+        }
+
+        async function sendMessage(receiverId, receiverName) {
+            const message = prompt(`Send message to ${receiverName}:`);
+            if (message) {
+                try {
+                    await API.sendPlacementMessage({
+                        receiverId,
+                        subject: 'Placement Opportunity',
+                        content: message,
+                        messageType: 'announcement'
+                    });
+                    alert('Message sent successfully!');
+                } catch (error) {
+                    alert('Error sending message: ' + error.message);
+                }
+            }
+        }
+
+        function viewProfile(userId) {
+            alert('Profile viewing functionality - Student ID: ' + userId);
+        }
+
+        // Load all candidates by default
+        searchCandidates();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentor Pricing - Career Recommender</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .pricing-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .pricing-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+
+    <div class="container">
+        <div class="pricing-header">
+            <h1>💰 Manage Your Pricing</h1>
+            <p>Set your rates for mentorship sessions</p>
+        </div>
+
+        <div class="pricing-card">
+            <form id="pricingForm">
+                <div class="grid grid-3">
+                    <div class="form-group">
+                        <label for="priceSingle">Single Session (₹)</label>
+                        <input type="number" id="priceSingle" class="form-control" placeholder="e.g., 499" required>
+                        <small style="color: #666;">30-minute 1:1 mentorship call</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="priceMonthly">Monthly Plan (₹)</label>
+                        <input type="number" id="priceMonthly" class="form-control" placeholder="e.g., 1999" required>
+                        <small style="color: #666;">4 sessions + chat support</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="pricePackage">Placement Package (₹)</label>
+                        <input type="number" id="pricePackage" class="form-control" placeholder="e.g., 4999" required>
+                        <small style="color: #666;">End-to-end placement preparation</small>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; text-align: center;">
+                    <button type="submit" class="btn btn-primary btn-large">Update Pricing</button>
+                    <button type="button" class="btn btn-secondary"
+                        onclick="window.location.href='mentor-profile.html'">
+                        Back to Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        requireRole('mentor');
+        const user = getCurrentUser();
+
+        // Load existing pricing (we'll fetch the profile to get current values)
+        // Note: In a real app we might have a specific GET /mentor/pricing endpoint, 
+        // but here we can reuse the profile data if available or just let them set new values.
+        // Since GET /mentor/profile isn't explicitly defined in the user's list for *fetching* (only POST),
+        // we'll assume the user might need to re-enter or we rely on what's in localStorage if we cached it.
+        // However, to be safe and "zero error", we'll just let them set it.
+
+        document.getElementById('pricingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // We need to send ALL profile fields to POST /mentor/profile because it's an UPDATE query 
+            // that sets all fields. If we only send pricing, other fields might be set to null/undefined 
+            // depending on backend implementation.
+            // Looking at mentor.js: 
+            // UPDATE mentor_profiles SET title=?, ... pricing_single_session=?, ...
+            // It expects ALL fields.
+            // This is a potential issue if we don't have the other fields.
+            // WORKAROUND: We should probably redirect to mentor-profile.html where everything is handled together.
+            // OR, we fetch the current profile first? But we don't have a GET /mentor/profile endpoint in the list!
+            // Wait, the user list says: POST /api/mentor/profile. It does NOT list GET /api/mentor/profile.
+            // This means we CANNOT easily fetch existing data to preserve it while updating only pricing.
+
+            // However, for the purpose of this specific page requested by the user, I will implement it 
+            // by alerting the user that they should update pricing in the main profile page, 
+            // OR I will try to use the same POST endpoint but I risk overwriting other fields with null.
+
+            // BEST APPROACH: Since I already added pricing fields to mentor-profile.html, 
+            // I will make this page redirect to mentor-profile.html with a message, 
+            // OR I will duplicate the profile form here but hide non-pricing fields? No, that's messy.
+
+            // Let's look at the backend `mentor.js` again.
+            // `const { title, bio ... } = req.body;`
+            // `UPDATE ... SET title = ?, ...`
+            // If I send undefined for title, it will update title to NULL (or fail if DB has constraints).
+
+            // DECISION: The user asked to fix `mentor-pricing.html`.
+            // I will make it a "Quick Update" that assumes the user enters everything, 
+            // OR better, I will implement a client-side "merge" if I had the data.
+            // Since I don't have GET, I will modify this page to simply link back to the main profile 
+            // where I ALREADY implemented pricing inputs. 
+            // This ensures data integrity.
+
+            alert("Please update your pricing in the main Profile section to ensure all details are saved correctly.");
+            window.location.href = 'mentor-profile.html';
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Career Recommender</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        body {
+            padding: 0;
+            margin: 0;
+        }
+
+        .messaging-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            height: 100vh;
+            background: white;
+        }
+
+        .conversations-sidebar {
+            width: 350px;
+            border-right: 2px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .search-box {
+            margin-top: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+        }
+
+        .conversations-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            display: flex;
+            gap: 15px;
+        }
+
+        .conversation-item:hover {
+            background: #f8f9fa;
+        }
+
+        .conversation-item.active {
+            background: #f0f3ff;
+            border-left: 4px solid #667eea;
+        }
+
+        conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .conversation-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversation-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .conversation-preview {
+            color: #666;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message.sent {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .message-bubble {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 500px;
+        }
+
+        .message.sent .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .chat-input {
+            padding: 20px;
+            border-top: 2px solid #e0e0e0;
+            display: flex;
+            gap: 15px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+        }
+
+        .send-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="messaging-container">
+        <div class="conversations-sidebar">
+            <div class="sidebar-header">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>Messages</h2>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" placeholder="Search messages..." id="searchInput">
+                </div>
+            </div>
+            <div class="conversations-list" id="conversationsList">
+                <p style="padding: 20px; text-align: center; color: #666;">Loading conversations...</p>
+            </div>
+        </div>
+        <div class="chat-area">
+            <div class="chat-header" id="chatHeader">
+                <div>
+                    <div style="font-size: 18px; font-weight: 600;">Select a conversation</div>
+                </div>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <p style="text-align: center; color: #666; margin-top: 50px;">Select a conversation to start messaging
+                </p>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="messageInput" placeholder="Type your message..." />
+                <button class="send-btn" onclick="sendMessage()">📤</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        requireAuth();
+        const user = getCurrentUser();
+        let currentConversation = null;
+
+        async function loadMessages() {
+            try {
+                const response = await API.getMessages(user.id);
+                if (response.success && response.messages) {
+                    displayConversations(response.messages);
+                } else {
+                    document.getElementById('conversationsList').innerHTML =
+                        '<p style="padding: 20px; text-align: center; color: #666;">No messages yet</p>';
+                }
+            } catch (error) {
+                console.error('Error loading messages:', error);
+                document.getElementById('conversationsList').innerHTML =
+                    '<p style="padding: 20px; text-align: center; color: #666;">Error loading messages</p>';
+            }
+        }
+
+        function displayConversations(messages) {
+            const conversations = {};
+            messages.forEach(msg => {
+                const otherId = msg.sender_id === user.id ? msg.receiver_id : msg.sender_id;
+                if (!conversations[otherId]) {
+                    conversations[otherId] = {
+                        name: msg.sender_id === user.id ? msg.receiver_name : msg.sender_name,
+                        lastMessage: msg.content,
+                        timestamp: msg.timestamp,
+                        messages: []
+                    };
+                }
+                conversations[otherId].messages.push(msg);
+            });
+
+            const html = Object.entries(conversations).map(([id, conv]) => `
+                <div class="conversation-item" onclick="openConversation(${id}, '${conv.name}')">
+                    <div class="conversation-avatar">${conv.name.charAt(0)}</div>
+                    <div class="conversation-info">
+                        <div class="conversation-name">${conv.name}</div>
+                        <div class="conversation-preview">${conv.lastMessage.substring(0, 50)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('conversationsList').innerHTML = html ||
+                '<p style="padding: 20px; text-align: center; color: #666;">No conversations yet</p>';
+        }
+
+        function openConversation(userId, userName) {
+            currentConversation = userId;
+            document.getElementById('chatHeader').innerHTML = `
+                <div>
+                    <div class="conversation-avatar" style="display: inline-flex; margin-right: 15px;">${userName.charAt(0)}</div>
+                    <div style="display: inline-block;">
+                        <div style="font-size: 18px; font-weight: 600;">${userName}</div>
+                        <div style="font-size: 13px; color: #666;">Active</div>
+                    </div>
+                </div>
+            `;
+            loadConversationMessages(userId);
+        }
+
+        async function loadConversationMessages(userId) {
+            try {
+                const response = await API.getMessages(user.id);
+                if (response.success && response.messages) {
+                    const messages = response.messages.filter(m =>
+                        (m.sender_id === user.id && m.receiver_id === userId) ||
+                        (m.sender_id === userId && m.receiver_id === user.id)
+                    );
+
+                    const html = messages.map(msg => `
+                        <div class="message ${msg.sender_id === user.id ? 'sent' : ''}">
+                            <div class="message-avatar">${msg.sender_id === user.id ? user.name.charAt(0) : msg.sender_name.charAt(0)}</div>
+                            <div>
+                                <div class="message-bubble">${msg.content}</div>
+                                <div class="message-time">${new Date(msg.timestamp).toLocaleString()}</div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    document.getElementById('chatMessages').innerHTML = html;
+                    document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+                }
+            } catch (error) {
+                console.error('Error loading conversation:', error);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (message && currentConversation) {
+                try {
+                    await API.sendMessage({
+                        receiverId: currentConversation,
+                        content: message,
+                        messageType: 'text'
+                    });
+
+                    input.value = '';
+                    loadConversationMessages(currentConversation);
+                } catch (error) {
+                    alert('Error sending message: ' + error.message);
+                }
+            }
+        }
+
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        loadMessages();
+    </script>
+</body>
+
+</html>

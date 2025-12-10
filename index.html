@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Recommender System</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .hero-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 80px 20px;
+      text-align: center;
+      border-radius: 12px;
+      margin-bottom: 50px;
+    }
+
+    .hero-title {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+      font-size: 20px;
+      opacity: 0.9;
+      margin-bottom: 30px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      margin-bottom: 50px;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .feature-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+    }
+
+    .feature-title {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      color: #666;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .btn-large {
+      padding: 15px 40px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="hero-section">
+      <div class="hero-title">🎓 Career Recommender System</div>
+      <div class="hero-subtitle">
+        AI-Powered Career Guidance for Students<br>
+        Connect with Mentors • Get Personalized Recommendations • Find Your Dream Job
+      </div>
+      <div class="cta-buttons">
+        <button class="btn btn-light btn-large" onclick="window.location.href='login.html'">
+          Login
+        </button>
+        <button class="btn btn-primary btn-large" onclick="window.location.href='register.html'">
+          Get Started
+        </button>
+      </div>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">AI Recommendations</div>
+        <div class="feature-desc">
+          Get personalized career recommendations based on your skills, interests, and academic profile
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">👨‍🏫</div>
+        <div class="feature-title">Expert Mentors</div>
+        <div class="feature-desc">
+          Connect with industry professionals and get guidance for your career path
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🗺️</div>
+        <div class="feature-title">Learning Roadmap</div>
+        <div class="feature-desc">
+          Get detailed roadmaps with skills to learn, certifications, and estimated timelines
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">💼</div>
+        <div class="feature-title">Placement Support</div>
+        <div class="feature-desc">
+          Placement officers can search and connect with qualified candidates instantly
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Match Scoring</div>
+        <div class="feature-desc">
+          Advanced algorithms analyze your profile and provide accurate job match scores
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">Messaging</div>
+        <div class="feature-desc">
+          Direct communication between students, mentors, and placement officers
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align: center; padding: 40px 0;">
+      <h2 style="color: #333; margin-bottom: 20px;">Ready to Find Your Perfect Career?</h2>
+      <button class="btn btn-success btn-large" onclick="window.location.href='register.html'">
+        Create Free Account →
+      </button>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // Redirect if already logged in
+    if (isLoggedIn()) {
+      window.location.href = getDashboardUrl();
+    }
+  </script>
+</body>
+
+</html>

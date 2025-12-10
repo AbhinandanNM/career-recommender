@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - Career Recommender</title>
+    <link rel="stylesheet" href="common.css">
+    <style>
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .profile-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            color: #667eea;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .skill-tag {
+            background: #f0f3ff;
+            color: #667eea;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px solid #667eea;
+            cursor: pointer;
+        }
+
+        .skill-tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .add-skill-btn {
+            background: transparent;
+            color: #667eea;
+            border: 2px dashed #667eea;
+            cursor: pointer;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+
+    <div class="container">
+        <div class="profile-header">
+            <div class="profile-photo">👨‍🎓</div>
+            <h2>Student Profile</h2>
+            <p id="userEmail"></p>
+        </div>
+
+        <form id="profileForm">
+            <h3 class="section-title">Personal Information</h3>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="firstName">First Name *</label>
+                    <input type="text" id="firstName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name *</label>
+                    <input type="text" id="lastName" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" class="form-control" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control">
+                </div>
+            </div>
+
+            <h3 class="section-title">Academic Information</h3>
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="college">College/University *</label>
+                    <input type="text" id="college" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="degree">Degree *</label>
+                    <select id="degree" class="form-control" required>
+                        <option value="">Select Degree</option>
+                        <option value="B.Tech">B.Tech</option>
+                        <option value="B.Sc">B.Sc</option>
+                        <option value="BCA">BCA</option>
+                        <option value="M.Tech">M.Tech</option>
+                        <option value="M.Sc">M.Sc</option>
+                        <option value="MCA">MCA</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="branch">Branch/Specialization *</label>
+                    <input type="text" id="branch" class="form-control" placeholder="e.g., Computer Science" required>
+                </div>
+                <div class="form-group">
+                    <label for="graduationYear">Graduation Year *</label>
+                    <input type="number" id="graduationYear" class="form-control" min="2020" max="2030" required>
+                </div>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label for="cgpa">CGPA/Percentage *</label>
+                    <input type="number" id="cgpa" class="form-control" step="0.01" min="0" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="semester">Current Semester</label>
+                    <select id="semester" class="form-control">
+                        <option value="">Select Semester</option>
+                        <option value="1">1st Semester</option>
+                        <option value="2">2nd Semester</option>
+                        <option value="3">3rd Semester</option>
+                        <option value="4">4th Semester</option>
+                        <option value="5">5th Semester</option>
+                        <option value="6">6th Semester</option>
+                        <option value="7">7th Semester</option>
+                        <option value="8">8th Semester</option>
+                    </select>
+                </div>
+            </div>
+
+            <h3 class="section-title">Skills & Interests</h3>
+            <div class="form-group">
+                <label>Technical Skills *</label>
+                <div class="skills-container" id="skillsContainer">
+                    <button type="button" class="skill-tag add-skill-btn" onclick="addSkill()">+ Add Skill</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="interests">Career Interests</label>
+                <textarea id="interests" class="form-control" rows="4"
+                    placeholder="e.g., Software Development, Data Science, AI/ML, Web Development..."></textarea>
+            </div>
+
+            <h3 class="section-title">Experience & Projects</h3>
+            <div class="form-group">
+                <label for="internships">Internship Experience</label>
+                <textarea id="internships" class="form-control" rows="3"
+                    placeholder="List your internship experiences..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="projects">Projects</label>
+                <textarea id="projects" class="form-control" rows="4"
+                    placeholder="Describe your key projects..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+                    Go to Dashboard
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Require authentication
+        requireRole('student');
+
+        const user = getCurrentUser();
+        const skillsArray = [];
+
+        // Display user email
+        document.getElementById('userEmail').textContent = user.email;
+        document.getElementById('email').value = user.email;
+
+        // Load existing profile if available
+        async function loadProfile() {
+            try {
+                const response = await API.getStudentProfile(user.id);
+                if (response.success && response.profile) {
+                    const profile = response.profile;
+
+                    // Fill form fields
+                    document.getElementById('firstName').value = profile.first_name || '';
+                    document.getElementById('lastName').value = profile.last_name || '';
+                    document.getElementById('phone').value = profile.phone || '';
+                    document.getElementById('college').value = profile.college || '';
+                    document.getElementById('degree').value = profile.degree || '';
+                    document.getElementById('branch').value = profile.branch || '';
+                    document.getElementById('graduationYear').value = profile.graduation_year || '';
+                    document.getElementById('cgpa').value = profile.cgpa || '';
+                    document.getElementById('semester').value = profile.current_semester || '';
+                    document.getElementById('interests').value = profile.interests || '';
+                    document.getElementById('internships').value = profile.internships || '';
+                    document.getElementById('projects').value = profile.projects || '';
+
+                    // Load skills
+                    if (profile.skills) {
+                        const skills = typeof profile.skills === 'string' ? JSON.parse(profile.skills) : profile.skills;
+                        if (Array.isArray(skills)) {
+                            skills.forEach(skill => {
+                                skillsArray.push(skill);
+                                renderSkill(skill);
+                            });
+                        }
+                    }
+                }
+            } catch (error) {
+                console.log('No existing profile found, creating new one');
+            }
+        }
+
+        // Render skill tag
+        function renderSkill(skillName) {
+            const container = document.getElementById('skillsContainer');
+            const addBtn = container.querySelector('.add-skill-btn');
+
+            const skillTag = document.createElement('span');
+            skillTag.className = 'skill-tag';
+            skillTag.textContent = skillName;
+            skillTag.onclick = function () {
+                if (confirm('Remove this skill?')) {
+                    const index = skillsArray.indexOf(skillName);
+                    if (index > -1) skillsArray.splice(index, 1);
+                    this.remove();
+                }
+            };
+
+            container.insertBefore(skillTag, addBtn);
+        }
+
+        // Add new skill
+        function addSkill() {
+            const skillName = prompt('Enter skill name:');
+            if (skillName && skillName.trim()) {
+                const trimmedSkill = skillName.trim();
+                if (!skillsArray.includes(trimmedSkill)) {
+                    skillsArray.push(trimmedSkill);
+                    renderSkill(trimmedSkill);
+                }
+            }
+        }
+
+        // Form submission
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (skillsArray.length === 0) {
+                alert('Please add at least one skill');
+                return;
+            }
+
+            const profileData = {
+                firstName: document.getElementById('firstName').value.trim(),
+                lastName: document.getElementById('lastName').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                college: document.getElementById('college').value.trim(),
+                degree: document.getElementById('degree').value,
+                branch: document.getElementById('branch').value.trim(),
+                graduationYear: parseInt(document.getElementById('graduationYear').value),
+                currentSemester: document.getElementById('semester').value ? parseInt(document.getElementById('semester').value) : null,
+                cgpa: parseFloat(document.getElementById('cgpa').value),
+                skills: skillsArray,
+                interests: document.getElementById('interests').value.trim(),
+                internships: document.getElementById('internships').value.trim(),
+                projects: document.getElementById('projects').value.trim()
+            };
+
+            try {
+                const response = await API.saveStudentProfile(profileData);
+
+                if (response.success) {
+                    alert('Profile saved successfully!');
+                    window.location.href = 'dashboard.html';
+                } else {
+                    alert('Error: ' + response.message);
+                }
+            } catch (error) {
+                alert('Error saving profile: ' + error.message);
+            }
+        });
+
+        // Load profile on page load
+        loadProfile();
+    </script>
+</body>
+
+</html>
