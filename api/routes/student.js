@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../config/database');
+const StudentProfile = require('../models/StudentProfile');
 const { authMiddleware, roleMiddleware } = require('../middleware/auth');
 
 // POST /student/profile - Create/Update student profile
@@ -13,16 +13,38 @@ router.post('/profile', authMiddleware, roleMiddleware('student'), async (req, r
             internships, projects, resumeUrl, linkedinUrl, githubUrl
         } = req.body;
 
-        const [result] = await db.query(
-            `UPDATE student_profiles SET 
-                first_name = ?, last_name = ?, phone = ?, college = ?, 
-                degree = ?, branch = ?, graduation_year = ?, current_semester = ?, 
-                cgpa = ?, skills = ?, interests = ?, internships = ?, projects = ?,
-                resume_url = ?, linkedin_url = ?, github_url = ?
-            WHERE user_id = ?`,
-            [firstName, lastName, phone, college, degree, branch, graduationYear,
-                currentSemester, cgpa, JSON.stringify(skills), interests, internships,
-                projects, resumeUrl, linkedinUrl, githubUrl, userId]
+        const profileData = {
+            first_name: firstName,
+            last_name: lastName,
+            phone,
+            college,
+            degree,
+            branch,
+            graduation_year: graduationYear,
+            current_semester: currentSemester,
+            cgpa,
+            skills, // Assuming array is passed, or we handle it if string
+            interests,
+            internships,
+            projects,
+            resume_url: resumeUrl,
+            linkedin_url: linkedinUrl,
+            github_url: githubUrl
+        };
+
+        // Handle stringified skills if they come as string
+        if (typeof skills === 'string') {
+            try {
+                profileData.skills = JSON.parse(skills);
+            } catch (e) {
+                profileData.skills = skills.split(',').map(s => s.trim());
+            }
+        }
+
+        const profile = await StudentProfile.findOneAndUpdate(
+            { user: userId },
+            { $set: profileData },
+            { new: true, upsert: true, setDefaultsOnInsert: true }
         );
 
         res.json({
@@ -43,33 +65,29 @@ router.get('/profile/:id', authMiddleware, async (req, res) => {
     try {
         const studentId = req.params.id;
 
-        const [profiles] = await db.query(
-            `SELECT sp.*, u.name, u.email 
-            FROM student_profiles sp
-            JOIN users u ON sp.user_id = u.id
-            WHERE sp.user_id = ?`,
-            [studentId]
-        );
+        const profile = await StudentProfile.findOne({ user: studentId }).populate('user', 'name email');
 
-        if (profiles.length === 0) {
+        if (!profile) {
             return res.status(404).json({
                 success: false,
                 message: 'Student profile not found'
             });
         }
 
-        const profile = profiles[0];
-        if (profile.skills) {
-            try {
-                profile.skills = JSON.parse(profile.skills);
-            } catch (e) {
-                profile.skills = profile.skills.split(',');
-            }
-        }
+        // Return flattened structure to match previous SQL join behavior partially
+        // SQL query returned: sp.*, u.name, u.email
+        // We return: { ...profile, name: user.name, email: user.email }
+
+        const profileObj = profile.toObject();
+        profileObj.name = profile.user.name;
+        profileObj.email = profile.user.email;
+        delete profileObj.user; // Remove nested object if we want exact SQL shape match, but typical logic might expect it differently? 
+        // Wait, original SQL: `const profile = profiles[0]`. `profile.name` existed.
+        // So yes, flatten.
 
         res.json({
             success: true,
-            profile
+            profile: profileObj
         });
     } catch (error) {
         console.error('Get profile error:', error);
@@ -86,12 +104,9 @@ router.post('/request-recommendation', authMiddleware, roleMiddleware('student')
         const userId = req.user.id;
 
         // Get student profile
-        const [profiles] = await db.query(
-            'SELECT * FROM student_profiles WHERE user_id = ?',
-            [userId]
-        );
+        const profile = await StudentProfile.findOne({ user: userId });
 
-        if (profiles.length === 0) {
+        if (!profile) {
             return res.status(404).json({
                 success: false,
                 message: 'Please complete your profile first'
@@ -101,7 +116,7 @@ router.post('/request-recommendation', authMiddleware, roleMiddleware('student')
         res.json({
             success: true,
             message: 'Recommendation request submitted. Processing...',
-            profile: profiles[0]
+            profile
         });
     } catch (error) {
         console.error('Recommendation request error:', error);

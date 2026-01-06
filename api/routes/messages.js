@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../config/database');
+const OfficialMessage = require('../models/OfficialMessage');
 const { authMiddleware } = require('../middleware/auth');
 
 // GET /messages/:id - Get user messages
@@ -9,30 +9,38 @@ router.get('/:id', authMiddleware, async (req, res) => {
         const userId = req.params.id;
 
         // Verify user can access these messages
-        if (req.user.id !== parseInt(userId)) {
+        if (req.user.id !== userId) {
             return res.status(403).json({
                 success: false,
                 message: 'Access denied'
             });
         }
 
-        const [messages] = await db.query(
-            `SELECT om.*, 
-                sender.name as sender_name, 
-                receiver.name as receiver_name
-            FROM official_messages om
-            JOIN users sender ON om.sender_id = sender.id
-            JOIN users receiver ON om.receiver_id = receiver.id
-            WHERE om.sender_id = ? OR om.receiver_id = ?
-            ORDER BY om.timestamp DESC
-            LIMIT 100`,
-            [userId, userId]
-        );
+        const messages = await OfficialMessage.find({
+            $or: [{ sender: userId }, { receiver: userId }]
+        })
+            .populate('sender', 'name')
+            .populate('receiver', 'name')
+            .sort({ timestamp: -1 })
+            .limit(100);
+
+        // Format to match old SQL response
+        const formattedMessages = messages.map(msg => {
+            const obj = msg.toObject();
+            obj.sender_id = msg.sender._id;
+            obj.sender_name = msg.sender.name;
+            obj.receiver_id = msg.receiver._id;
+            obj.receiver_name = msg.receiver.name;
+            // Removed nested objects to keep it flat as SQL result usually is
+            delete obj.sender;
+            delete obj.receiver;
+            return obj;
+        });
 
         res.json({
             success: true,
-            count: messages.length,
-            messages
+            count: formattedMessages.length,
+            messages: formattedMessages
         });
     } catch (error) {
         console.error('Get messages error:', error);
@@ -56,17 +64,18 @@ router.post('/send', authMiddleware, async (req, res) => {
             });
         }
 
-        const [result] = await db.query(
-            `INSERT INTO official_messages 
-            (sender_id, receiver_id, subject, content, message_type) 
-            VALUES (?, ?, ?, ?, ?)`,
-            [senderId, receiverId, subject || '', content, messageType || 'text']
-        );
+        const message = await OfficialMessage.create({
+            sender: senderId,
+            receiver: receiverId,
+            subject: subject || '',
+            content,
+            message_type: messageType || 'text'
+        });
 
         res.status(201).json({
             success: true,
             message: 'Message sent successfully',
-            messageId: result.insertId
+            messageId: message._id
         });
     } catch (error) {
         console.error('Send message error:', error);

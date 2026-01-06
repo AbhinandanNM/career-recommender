@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../config/database');
+const MentorProfile = require('../models/MentorProfile');
+const MentorSession = require('../models/MentorSession');
+const OfficialMessage = require('../models/OfficialMessage');
 const { authMiddleware, roleMiddleware } = require('../middleware/auth');
 
 // POST /mentor/profile - Create/Update mentor profile
@@ -13,17 +15,19 @@ router.post('/profile', authMiddleware, roleMiddleware('mentor'), async (req, re
             pricingMonthly, pricingPackage, availability
         } = req.body;
 
-        const [result] = await db.query(
-            `UPDATE mentor_profiles SET 
-                title = ?, bio = ?, experience_years = ?, qualifications = ?, 
-                certifications = ?, expertise_areas = ?, company = ?, position = ?,
-                pricing_single_session = ?, pricing_monthly = ?, pricing_package = ?,
-                availability = ?
-            WHERE user_id = ?`,
-            [title, bio, experienceYears, qualifications, certifications,
-                JSON.stringify(expertiseAreas), company, position,
-                pricingSingleSession, pricingMonthly, pricingPackage,
-                JSON.stringify(availability), userId]
+        const updateData = {
+            title, bio, experience_years: experienceYears, qualifications,
+            certifications, expertise_areas: expertiseAreas, company, position,
+            pricing_single_session: pricingSingleSession,
+            pricing_monthly: pricingMonthly,
+            pricing_package: pricingPackage,
+            availability: availability // Mongoose Mixed type handles JSON/Object automatically
+        };
+
+        await MentorProfile.findOneAndUpdate(
+            { user: userId },
+            { $set: updateData },
+            { new: true, upsert: true }
         );
 
         res.json({
@@ -45,12 +49,16 @@ router.post('/update', authMiddleware, roleMiddleware('mentor'), async (req, res
         const userId = req.user.id;
         const { followers, reputationScore, studentsMentored, sessionsCompleted, successRate } = req.body;
 
-        await db.query(
-            `UPDATE mentor_profiles SET 
-                followers = ?, reputation_score = ?, students_mentored = ?, 
-                sessions_completed = ?, success_rate = ?
-            WHERE user_id = ?`,
-            [followers, reputationScore, studentsMentored, sessionsCompleted, successRate, userId]
+        await MentorProfile.findOneAndUpdate(
+            { user: userId },
+            {
+                $set: {
+                    followers, reputation_score: reputationScore,
+                    students_mentored: studentsMentored,
+                    sessions_completed: sessionsCompleted,
+                    success_rate: successRate
+                }
+            }
         );
 
         res.json({
@@ -71,17 +79,20 @@ router.post('/session/create', authMiddleware, roleMiddleware('mentor', 'student
     try {
         const { mentorId, studentId, sessionType, sessionDate, durationMinutes, price } = req.body;
 
-        const [result] = await db.query(
-            `INSERT INTO mentor_sessions 
-            (mentor_id, student_id, session_type, session_date, duration_minutes, price, status) 
-            VALUES (?, ?, ?, ?, ?, ?, 'scheduled')`,
-            [mentorId, studentId, sessionType, sessionDate, durationMinutes, price]
-        );
+        const session = await MentorSession.create({
+            mentor: mentorId,
+            student: studentId,
+            session_type: sessionType,
+            session_date: sessionDate,
+            duration_minutes: durationMinutes,
+            price,
+            status: 'scheduled'
+        });
 
         res.status(201).json({
             success: true,
             message: 'Session created successfully',
-            sessionId: result.insertId
+            sessionId: session._id
         });
     } catch (error) {
         console.error('Session creation error:', error);
@@ -98,17 +109,18 @@ router.post('/message/reply', authMiddleware, roleMiddleware('mentor'), async (r
         const senderId = req.user.id;
         const { receiverId, content, parentMessageId } = req.body;
 
-        const [result] = await db.query(
-            `INSERT INTO official_messages 
-            (sender_id, receiver_id, content, message_type, parent_message_id) 
-            VALUES (?, ?, ?, 'text', ?)`,
-            [senderId, receiverId, content, parentMessageId || null]
-        );
+        const message = await OfficialMessage.create({
+            sender: senderId,
+            receiver: receiverId,
+            content,
+            message_type: 'text',
+            parent_message: parentMessageId || null
+        });
 
         res.status(201).json({
             success: true,
             message: 'Reply sent successfully',
-            messageId: result.insertId
+            messageId: message._id
         });
     } catch (error) {
         console.error('Message reply error:', error);

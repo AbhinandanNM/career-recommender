@@ -1,0 +1,79 @@
+/* Home specific neon styles */
+
+.hero-section {
+    background: transparent;
+    /* Rely on glass-card */
+    padding: 100px 20px;
+    text-align: center;
+    margin-bottom: 50px;
+    margin-top: 30px;
+    /* Glass card styles inherited */
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+    color: var(--text-main);
+    /* Clean solid color */
+    letter-spacing: -1px;
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin-bottom: 40px;
+    color: var(--text-main);
+    line-height: 1.8;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 50px;
+}
+
+.feature-card {
+    /* Glass card styles inherited */
+    padding: 40px 30px;
+    text-align: center;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+    /* Subtle shadow */
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    /* Clean emoji or icon style, remove neon glow */
+    filter: none;
+}
+
+.feature-title {
+    font-size: 1.4rem;
+    color: var(--text-main);
+    margin-bottom: 15px;
+    font-family: var(--font-heading);
+}
+
+.feature-desc {
+    color: var(--text-muted);
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-large {
+    padding: 16px 36px;
+    font-size: 1.1rem;
+}

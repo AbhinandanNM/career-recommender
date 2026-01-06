@@ -2,7 +2,10 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const db = require('../config/database');
+const User = require('../models/User');
+const StudentProfile = require('../models/StudentProfile');
+const MentorProfile = require('../models/MentorProfile');
+const PlacementOfficer = require('../models/PlacementOfficer');
 
 // POST /register - Register new user
 router.post('/register', async (req, res) => {
@@ -18,12 +21,9 @@ router.post('/register', async (req, res) => {
         }
 
         // Check if user exists
-        const [existingUser] = await db.query(
-            'SELECT id FROM users WHERE email = ?',
-            [email]
-        );
+        const existingUser = await User.findOne({ email });
 
-        if (existingUser.length > 0) {
+        if (existingUser) {
             return res.status(400).json({
                 success: false,
                 message: 'Email already registered'
@@ -34,33 +34,47 @@ router.post('/register', async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         // Insert user
-        const [result] = await db.query(
-            'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-            [name, email, hashedPassword, role]
-        );
+        const user = await User.create({
+            name,
+            email,
+            password: hashedPassword,
+            role
+        });
 
         // Create role-specific profile
         if (role === 'student') {
-            await db.query(
-                'INSERT INTO student_profiles (user_id, first_name, last_name) VALUES (?, ?, ?)',
-                [result.insertId, name.split(' ')[0], name.split(' ')[1] || '']
-            );
+            await StudentProfile.create({
+                user: user._id,
+                first_name: name.split(' ')[0],
+                last_name: name.split(' ')[1] || ''
+            });
         } else if (role === 'mentor') {
-            await db.query(
-                'INSERT INTO mentor_profiles (user_id) VALUES (?)',
-                [result.insertId]
-            );
+            await MentorProfile.create({
+                user: user._id
+            });
         } else if (role === 'placement_officer') {
-            await db.query(
-                'INSERT INTO placement_officers (user_id) VALUES (?)',
-                [result.insertId]
-            );
+            await PlacementOfficer.create({
+                user: user._id
+            });
         }
+
+        // Generate JWT token for auto-login
+        const token = jwt.sign(
+            { id: user._id, email: user.email, role: user.role },
+            process.env.JWT_SECRET,
+            { expiresIn: process.env.JWT_EXPIRE || '7d' }
+        );
 
         res.status(201).json({
             success: true,
             message: 'User registered successfully',
-            userId: result.insertId
+            token,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
         });
     } catch (error) {
         console.error('Register error:', error);
@@ -85,19 +99,14 @@ router.post('/login', async (req, res) => {
         }
 
         // Find user
-        const [users] = await db.query(
-            'SELECT id, name, email, password, role FROM users WHERE email = ? AND is_active = true',
-            [email]
-        );
+        const user = await User.findOne({ email, is_active: true });
 
-        if (users.length === 0) {
+        if (!user) {
             return res.status(401).json({
                 success: false,
                 message: 'Invalid email or password'
             });
         }
-
-        const user = users[0];
 
         // Verify password
         const isValidPassword = await bcrypt.compare(password, user.password);
@@ -110,7 +119,7 @@ router.post('/login', async (req, res) => {
 
         // Generate JWT token
         const token = jwt.sign(
-            { id: user.id, email: user.email, role: user.role },
+            { id: user._id, email: user.email, role: user.role },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRE || '7d' }
         );
@@ -120,7 +129,7 @@ router.post('/login', async (req, res) => {
             message: 'Login successful',
             token,
             user: {
-                id: user.id,
+                id: user._id,
                 name: user.name,
                 email: user.email,
                 role: user.role

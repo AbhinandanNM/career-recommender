@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../config/database');
+const StudentProfile = require('../models/StudentProfile');
+const OfficialMessage = require('../models/OfficialMessage');
+const User = require('../models/User'); // Required for Join simulation if needed
 const { authMiddleware, roleMiddleware } = require('../middleware/auth');
 
 // GET /placement/search - Search candidates
@@ -8,53 +10,45 @@ router.get('/search', authMiddleware, roleMiddleware('placement_officer'), async
     try {
         const { skills, degree, graduationYear, minCgpa } = req.query;
 
-        let query = `
-            SELECT sp.*, u.name, u.email 
-            FROM student_profiles sp
-            JOIN users u ON sp.user_id = u.id
-            WHERE 1=1
-        `;
-        const params = [];
+        const query = {};
 
         if (skills) {
-            query += ' AND sp.skills LIKE ?';
-            params.push(`%${skills}%`);
+            // Case insensitive regex search
+            query.skills = { $regex: skills, $options: 'i' };
         }
 
         if (degree) {
-            query += ' AND sp.degree = ?';
-            params.push(degree);
+            query.degree = degree;
         }
 
         if (graduationYear) {
-            query += ' AND sp.graduation_year = ?';
-            params.push(graduationYear);
+            query.graduation_year = parseInt(graduationYear);
         }
 
         if (minCgpa) {
-            query += ' AND sp.cgpa >= ?';
-            params.push(minCgpa);
+            query.cgpa = { $gte: parseFloat(minCgpa) };
         }
 
-        query += ' ORDER BY sp.cgpa DESC LIMIT 50';
+        // Find profiles and populate user data
+        const candidates = await StudentProfile.find(query)
+            .sort({ cgpa: -1 })
+            .limit(50)
+            .populate('user', 'name email');
 
-        const [candidates] = await db.query(query, params);
-
-        // Parse skills JSON
-        candidates.forEach(candidate => {
-            if (candidate.skills) {
-                try {
-                    candidate.skills = JSON.parse(candidate.skills);
-                } catch (e) {
-                    candidate.skills = candidate.skills.split(',');
-                }
-            }
+        // Transform to match previous format (flatten user details)
+        const formattedCandidates = candidates.map(c => {
+            const obj = c.toObject();
+            obj.name = c.user.name;
+            obj.email = c.user.email;
+            obj.user_id = c.user._id; // Ensure consistent ID access
+            delete obj.user;
+            return obj;
         });
 
         res.json({
             success: true,
-            count: candidates.length,
-            candidates
+            count: formattedCandidates.length,
+            candidates: formattedCandidates
         });
     } catch (error) {
         console.error('Search error:', error);
@@ -71,17 +65,18 @@ router.post('/message/send', authMiddleware, roleMiddleware('placement_officer')
         const senderId = req.user.id;
         const { receiverId, subject, content, messageType } = req.body;
 
-        const [result] = await db.query(
-            `INSERT INTO official_messages 
-            (sender_id, receiver_id, subject, content, message_type) 
-            VALUES (?, ?, ?, ?, ?)`,
-            [senderId, receiverId, subject, content, messageType || 'text']
-        );
+        const message = await OfficialMessage.create({
+            sender: senderId,
+            receiver: receiverId,
+            subject,
+            content,
+            message_type: messageType || 'text'
+        });
 
         res.status(201).json({
             success: true,
             message: 'Message sent successfully',
-            messageId: result.insertId
+            messageId: message._id
         });
     } catch (error) {
         console.error('Send message error:', error);

@@ -1,7 +1,12 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const connectDB = require('./config/database');
 require('dotenv').config();
+
+// Connect to Database
+connectDB();
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;

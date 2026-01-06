@@ -1,0 +1,127 @@
+﻿
+> frontend@0.0.0 build
+> vite build
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32mΓ£ô[39m 57 modules transformed.
+node.exe : [31mx[39m 
+Build failed in 283ms
+At C:\Users\Abhinandan\App
+Data\Roaming\npm\npm.ps1:2
+4 char:5
++     & "node$exe"  "$base
+dir/node_modules/npm/bin/n
+pm-cli.js" $args
++     ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+    + CategoryInfo        
+      : NotSpecified: (  
+  [31mx[39m Build fail   
+ ed in 283ms:String) [    
+], RemoteException
+    + FullyQualifiedError 
+   Id : NativeCommandErr  
+  or
+ 
+[31merror during build:
+[31msrc/App.jsx (12:7): 
+"default" is not exported 
+by "src/pages/AIResults.js
+x", imported by 
+"src/App.jsx".[31m
+file: [36mC:/ANM/College/
+WTLab/career-recommender-m
+ain/career-recommender-mai
+n/frontend/src/App.jsx:12:
+7[31m
+[33m
+10: import Dashboard from 
+'./pages/Dashboard';
+11: import StudentProfile 
+from 
+'./pages/StudentProfile';
+12: import AIResults from 
+'./pages/AIResults';
+           ^
+13: import MentorProfile 
+from 
+'./pages/MentorProfile';
+14: import MentorPricing 
+from 
+'./pages/MentorPricing';
+[31m
+    at getRollupError (fil
+e:///C:/ANM/College/WTLab/
+career-recommender-main/ca
+reer-recommender-main/fron
+tend/node_modules/rollup/d
+ist/es/shared/parseAst.js:
+401:41)
+    at error (file:///C:/A
+NM/College/WTLab/career-re
+commender-main/career-reco
+mmender-main/frontend/node
+_modules/rollup/dist/es/sh
+ared/parseAst.js:397:42)
+    at Module.error (file:
+///C:/ANM/College/WTLab/ca
+reer-recommender-main/care
+er-recommender-main/fronte
+nd/node_modules/rollup/dis
+t/es/shared/node-entry.js:
+16956:16)
+    at 
+Module.traceVariable (file
+:///C:/ANM/College/WTLab/c
+areer-recommender-main/car
+eer-recommender-main/front
+end/node_modules/rollup/di
+st/es/shared/node-entry.js
+:17412:29)
+    at 
+ModuleScope.findVariable (
+file:///C:/ANM/College/WTL
+ab/career-recommender-main
+/career-recommender-main/f
+rontend/node_modules/rollu
+p/dist/es/shared/node-entr
+y.js:15076:39)
+    at FunctionScope.findV
+ariable (file:///C:/ANM/Co
+llege/WTLab/career-recomme
+nder-main/career-recommend
+er-main/frontend/node_modu
+les/rollup/dist/es/shared/
+node-entry.js:5649:38)
+    at FunctionBodyScope.f
+indVariable (file:///C:/AN
+M/College/WTLab/career-rec
+ommender-main/career-recom
+mender-main/frontend/node_
+modules/rollup/dist/es/sha
+red/node-entry.js:5649:38)
+    at Identifier.bind (fi
+le:///C:/ANM/College/WTLab
+/career-recommender-main/c
+areer-recommender-main/fro
+ntend/node_modules/rollup/
+dist/es/shared/node-entry.
+js:5423:40)
+    at 
+CallExpression.bind (file:
+///C:/ANM/College/WTLab/ca
+reer-recommender-main/care
+er-recommender-main/fronte
+nd/node_modules/rollup/dis
+t/es/shared/node-entry.js:
+2809:28)
+    at 
+CallExpression.bind (file:
+///C:/ANM/College/WTLab/ca
+reer-recommender-main/care
+er-recommender-main/fronte
+nd/node_modules/rollup/dis
+t/es/shared/node-entry.js:
+12123:15)[39m
