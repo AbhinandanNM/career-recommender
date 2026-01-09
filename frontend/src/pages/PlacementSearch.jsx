@@ -1,165 +1,91 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { API } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import Navbar from '../components/Navbar';
+import CandidateCard from '../components/CandidateCard';
 import './PlacementSearch.css';
 
 const PlacementSearch = () => {
-    const { user, logout } = useAuth();
     const navigate = useNavigate();
-    const [filters, setFilters] = useState({
-        skills: '',
-        degree: '',
-        graduationYear: '',
-        minCgpa: ''
-    });
-    const [candidates, setCandidates] = useState([]);
+    const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(false);
-    const [searched, setSearched] = useState(false);
+    const [filters, setFilters] = useState({
+        skill: '',
+        minCgpa: '',
+        branch: ''
+    });
 
-    useEffect(() => {
-        // Initial search
-        handleSearch();
-    }, []);
-
-    const handleSearch = async () => {
+    const handleSearch = async (e) => {
+        if (e) e.preventDefault();
         setLoading(true);
-        setSearched(true);
         try {
-            const response = await API.searchCandidates({
-                skills: filters.skills,
-                degree: filters.degree,
-                graduationYear: filters.graduationYear,
-                minCgpa: filters.minCgpa
-            });
-            if (response.success && response.candidates) {
-                setCandidates(response.candidates);
-            } else {
-                setCandidates([]);
+            const res = await API.searchCandidates(filters);
+            if (res.success) {
+                setStudents(res.candidates);
             }
-        } catch (error) {
-            console.error('Search error', error);
-            alert('Error searching candidates');
+        } catch (err) {
+            console.error('Search failed', err);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleSendMessage = async (receiverId, name) => {
-        const message = prompt(`Send message to ${name}:`);
-        if (message) {
-            try {
-                await API.sendPlacementMessage({
-                    receiverId,
-                    subject: 'Placement Opportunity',
-                    content: message,
-                    messageType: 'announcement'
-                });
-                alert('Message sent successfully!');
-            } catch (error) {
-                alert('Error sending message: ' + error.message);
-            }
-        }
+    const handleContact = (studentId) => {
+        navigate(`/messages?to=${studentId}`);
     };
 
-    const handleViewProfile = (userId) => {
-        // This functionality was just an alert in the original
-        alert('Profile viewing functionality - Student ID: ' + userId);
-    };
 
-    const handleChange = (e) => {
-        setFilters({ ...filters, [e.target.id]: e.target.value });
-    };
-
-    if (!user || user.role !== 'placement_officer') return null;
 
     return (
-        <div className="container">
-            <button className="logout-btn-place" onClick={() => { logout(); navigate('/login'); }}>Logout</button>
-            <div className="placement-header">
-                <h1>🏢 Search Candidates</h1>
-                <p>{user.email}</p>
-            </div>
+        <div className="placement-page">
+            <Navbar />
+            <div className="container" style={{ marginTop: '40px', paddingBottom: '100px' }}>
+                <header className="page-header" style={{ marginBottom: '60px' }}>
+                    <h1 style={{ fontSize: '2.5rem', fontWeight: '600' }}>Candidate Search</h1>
+                    <p style={{ color: 'var(--text-muted)' }}>Search and analyze institutional talent for strategic placements.</p>
+                </header>
 
-            <div className="search-filters">
-                <h3>Filter Candidates</h3>
-                <div className="grid grid-2">
-                    <div className="form-group">
-                        <label htmlFor="skills">Skills</label>
-                        <input type="text" id="skills" className="form-control" placeholder="e.g., Python, Java"
-                            value={filters.skills} onChange={handleChange} />
-                    </div>
-                    <div className="form-group">
-                        <label htmlFor="degree">Degree</label>
-                        <select id="degree" className="form-control" value={filters.degree} onChange={handleChange}>
-                            <option value="">All Degrees</option>
-                            <option value="B.Tech">B.Tech</option>
-                            <option value="M.Tech">M.Tech</option>
-                            <option value="BCA">BCA</option>
-                            <option value="MCA">MCA</option>
-                        </select>
-                    </div>
-                    <div className="form-group">
-                        <label htmlFor="graduationYear">Graduation Year</label>
-                        <input type="number" id="graduationYear" className="form-control" placeholder="e.g., 2024"
-                            value={filters.graduationYear} onChange={handleChange} />
-                    </div>
-                    <div className="form-group">
-                        <label htmlFor="minCgpa">Minimum CGPA</label>
-                        <input type="number" id="minCgpa" className="form-control" step="0.1" placeholder="e.g., 7.0"
-                            value={filters.minCgpa} onChange={handleChange} />
-                    </div>
+                <div className="search-controls glass-panel" style={{ padding: '32px', marginBottom: '48px' }}>
+                    <form onSubmit={handleSearch} className="grid grid-3" style={{ alignItems: 'end', gap: '20px' }}>
+                        <div className="form-group">
+                            <label>Technical Competency (Skill)</label>
+                            <input type="text" className="form-control" placeholder="e.g. Python" value={filters.skill} onChange={e => setFilters({ ...filters, skill: e.target.value })} />
+                        </div>
+                        <div className="form-group">
+                            <label>Minimum Academic Standing (CGPA)</label>
+                            <input type="number" step="0.1" className="form-control" placeholder="e.g. 8.5" value={filters.minCgpa} onChange={e => setFilters({ ...filters, minCgpa: e.target.value })} />
+                        </div>
+                        <div className="form-group">
+                            <label>Academic Branch</label>
+                            <input type="text" className="form-control" placeholder="e.g. CSE" value={filters.branch} onChange={e => setFilters({ ...filters, branch: e.target.value })} />
+                        </div>
+                        <button type="submit" className="btn-primary" style={{ height: '50px' }}>Search Candidates</button>
+                    </form>
                 </div>
-                <button className="btn btn-primary" onClick={handleSearch}>Search Candidates</button>
-            </div>
 
-            <div id="resultsContainer">
                 {loading ? (
-                    <p style={{ textAlign: 'center', color: '#fff' }}>Searching...</p>
-                ) : !searched ? (
-                    <div className="glass-card" style={{ textAlign: 'center', color: '#aaa' }}>Use filters above to search for candidates</div>
-                ) : candidates.length === 0 ? (
-                    <div className="glass-card" style={{ textAlign: 'center', color: '#aaa' }}>No candidates found matching your criteria</div>
+                    <div style={{ textAlign: 'center', padding: '100px' }}>
+                        <div className="loading-spinner"></div>
+                        <p style={{ marginTop: '20px', color: 'var(--text-muted)' }}>Filtering Metadata...</p>
+                    </div>
                 ) : (
-                    <>
-                        <p style={{ color: '#aaa', marginBottom: '20px' }}>Found {candidates.length} candidate(s)</p>
-                        {candidates.map(candidate => {
-                            const skills = Array.isArray(candidate.skills) ? candidate.skills :
-                                (typeof candidate.skills === 'string' ? JSON.parse(candidate.skills || '[]') : []);
-
-                            return (
-                                <div key={candidate.user_id} className="candidate-card">
-                                    <div className="candidate-header">
-                                        <div className="candidate-name">{candidate.first_name} {candidate.last_name}</div>
-                                        <div className="cgpa-badge">CGPA: {candidate.cgpa}</div>
-                                    </div>
-                                    <div className="candidate-details">
-                                        <div>📧 {candidate.email}</div>
-                                        <div>🎓 {candidate.degree} - {candidate.branch}</div>
-                                        <div>📅 Class of {candidate.graduation_year}</div>
-                                        <div>🏫 {candidate.college}</div>
-                                    </div>
-                                    {skills.length > 0 && (
-                                        <div style={{ marginTop: '15px' }}>
-                                            <strong>Skills:</strong>
-                                            <div className="skills-list">
-                                                {skills.map((skill, i) => <span key={i} className="skill-badge">{skill}</span>)}
-                                            </div>
-                                        </div>
-                                    )}
-                                    <div className="action-btns">
-                                        <button className="btn btn-primary" onClick={() => handleSendMessage(candidate.user_id, `${candidate.first_name} ${candidate.last_name}`)}>
-                                            Send Message
-                                        </button>
-                                        <button className="btn btn-secondary" onClick={() => handleViewProfile(candidate.user_id)}>
-                                            View Full Profile
-                                        </button>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </>
+                    <div className="candidate-grid">
+                        {students.length > 0 ? students.map(student => (
+                            <CandidateCard
+                                key={student._id}
+                                student={student}
+                                onContact={handleContact}
+                            />
+                        )) : (
+                            <div style={{ textAlign: 'center', gridColumn: '1/-1', padding: '60px' }}>
+                                <p style={{ color: 'var(--text-muted)' }}>No candidates match the specified search criteria.</p>
+                            </div>
+                        )}
+                    </div>
                 )}
+
+
             </div>
         </div>
     );

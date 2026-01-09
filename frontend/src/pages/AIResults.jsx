@@ -2,221 +2,136 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { API } from '../services/api';
-import VideoBackground from '../components/VideoBackground';
+import Navbar from '../components/Navbar';
 import './AIResults.css';
 
 const AIResults = () => {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
     const [recommendations, setRecommendations] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [error, setError] = useState(null);
+    const [visibleCount, setVisibleCount] = useState(5);
 
-    const loadRecommendations = async (force = false) => {
+    useEffect(() => {
+        const fetchRecommendations = async () => {
+            try {
+                const res = await API.getAIRecommendations();
+                if (res.success) {
+                    setRecommendations(res.recommendations);
+                } else {
+                    setError(res.message);
+                }
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchRecommendations();
+    }, []);
+
+    const handleRefresh = async () => {
         setLoading(true);
-        setError('');
+        setError(null);
         try {
-            const response = await API.getAIRecommendations(force);
-            if (response.success && response.recommendations && response.recommendations.length > 0) {
-                setRecommendations(response.recommendations);
+            const res = await API.getAIRecommendations(true);
+            if (res.success) {
+                setRecommendations(res.recommendations);
             } else {
-                setRecommendations([]); // No recs found
+                setError(res.message);
             }
         } catch (err) {
-            console.error(err);
-            setError(err.message || 'Error loading recommendations');
+            setError(err.message);
         } finally {
             setLoading(false);
         }
     };
 
-    const regenerateRecommendations = () => {
-        loadRecommendations(true);
-    };
-
-    useEffect(() => {
-        if (!user || user.role !== 'student') {
-            return;
-        }
-        loadRecommendations();
-    }, [user]);
-
-    if (!user || user.role !== 'student') return null;
+    if (loading) return <div className="loader">Analyzing Career Paths...</div>;
 
     return (
-        <>
-            <VideoBackground />
-            <div>
-                <button className="logout-btn-ai" onClick={() => { logout(); navigate('/login'); }}>Logout</button>
-                <div className="container">
-                    <div className="ai-header">
-                        <div className="ai-icon">🤖✨</div>
-                        <h1>Your Personalized Career Recommendations</h1>
-                        <p>Based on your skills, interests, and academic profile</p>
+        <div className="ai-results-page">
+            <Navbar />
+            <div className="container" style={{ padding: '40px 20px' }}>
+                <header className="page-header" style={{ marginBottom: '40px' }}>
+                    <h1>AI Career Insights</h1>
+                    <p className="text-muted">Personalized career paths generated based on your profile and achievements.</p>
+                </header>
+
+                {error ? (
+                    <div className="alert error glass-panel" style={{ padding: '32px', textAlign: 'center' }}>
+                        <p style={{ color: '#EF4444' }}>{error}</p>
+                        <button className="btn-primary" onClick={() => navigate('/student-profile')} style={{ marginTop: '20px' }}>Complete Profile</button>
                     </div>
-
-                    <div id="recommendationsContainer">
-                        {loading ? (
-                            <p style={{ textAlign: 'center', color: '#fff' }}>Loading recommendations...</p>
-                        ) : error ? (
-                            <div className="card glass-card">
-                                <h3>Error Loading Recommendations</h3>
-                                <p>{error}</p>
-                                <button className="btn btn-primary" onClick={regenerateRecommendations}>Try Again</button>
-                            </div>
-                        ) : recommendations.length === 0 ? (
-                            <div className="card glass-card">
-                                <h3>No Recommendations Found</h3>
-                                <p>We couldn't find any recommendations yet. Please ensure your profile is complete.</p>
-                                <button className="btn btn-primary" onClick={regenerateRecommendations}>Generate Recommendations</button>
-                            </div>
-                        ) : (
-                            recommendations.map((rec, index) => (
-                                <div key={index} className="recommendation-card">
-                                    <span className="match-score" style={{ background: rec.fitnessTag?.color }}>
-                                        {rec.matchScore}% Match - {rec.fitnessTag?.label}
-                                    </span>
-                                    <h2 className="job-title">{rec.roleName}</h2>
-                                    <p style={{ color: '#ccc' }}>{rec.description || 'No description available'}</p>
-
-                                    <div className="job-details">
-                                        <div className="detail-item">
-                                            <span>💰</span>
-                                            <span><strong>Salary:</strong> ₹{(rec.salaryRange.min / 100000).toFixed(1)}-{(rec.salaryRange.max / 100000).toFixed(1)} LPA</span>
+                ) : recommendations.length === 0 ? (
+                    <div className="empty-state glass-panel" style={{ textAlign: 'center', padding: '60px' }}>
+                        <h3>No recommendations found</h3>
+                        <p className="text-muted" style={{ margin: '20px 0' }}>Try adding more skills or projects to your profile.</p>
+                        <button className="btn-primary" onClick={() => navigate('/student-profile')}>Update Profile</button>
+                    </div>
+                ) : (
+                    <>
+                        <div className="recommendations-list">
+                            {recommendations.slice(0, visibleCount).map((rec, index) => (
+                                <div key={rec.roleId} className="result-card glass-panel" style={{ marginBottom: '32px', padding: '32px', borderLeft: index < 3 ? '4px solid var(--primary)' : '1px solid var(--glass-border)' }}>
+                                    <div className="result-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
+                                        <div>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                                <h2 style={{ fontSize: '1.8rem', marginBottom: '8px' }}>{rec.roleName}</h2>
+                                                {index < 3 && <span style={{ background: 'var(--primary)', color: '#000', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 'bold' }}>TOP PICK</span>}
+                                            </div>
+                                            <div className="fitness-tag" style={{ color: rec.fitnessTag.color, fontWeight: 'bold' }}>{rec.matchScore}% Match Score • {rec.fitnessTag.label}</div>
                                         </div>
-                                        <div className="detail-item">
-                                            <span>📈</span>
-                                            <span><strong>Growth:</strong> {rec.growthRate}</span>
-                                        </div>
-                                        <div className="detail-item">
-                                            <span>🏢</span>
-                                            <span><strong>Openings:</strong> {rec.totalOpenings}+ companies</span>
-                                        </div>
-                                        <div className="detail-item">
-                                            <span>🎯</span>
-                                            <span><strong>Skill Match:</strong> {rec.skillMatchPercentage}%</span>
+                                        <div className="salary-info" style={{ textAlign: 'right' }}>
+                                            <div style={{ fontWeight: 'bold' }}>Est. Salary</div>
+                                            <div style={{ color: 'var(--text-muted)' }}>₹{(rec.salaryRange?.min / 100000).toFixed(1)}L - {(rec.salaryRange?.max / 100000).toFixed(1)}L PA</div>
                                         </div>
                                     </div>
 
-                                    <div className="skills-section">
-                                        <strong>✓ Skills You Have:</strong><br />
-                                        {rec.matchedSkills.map((skill, i) => (
-                                            <span key={i} className="skill-match skill-matched">{skill} ✓</span>
-                                        ))}
-                                    </div>
+                                    <p style={{ fontSize: '1.1rem', marginBottom: '32px', lineHeight: '1.6' }}>{rec.description}</p>
 
-                                    {rec.roadmap.skillsToLearn.length > 0 && (
-                                        <div className="skills-section">
-                                            <strong>📚 Skills to Learn:</strong><br />
-                                            {rec.roadmap.skillsToLearn.map((skill, i) => (
-                                                <span key={i} className="skill-match skill-learn">{skill}</span>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {rec.roadmap.reasoning && (
-                                        <div className="reasoning-section" style={{
-                                            marginBottom: '20px',
-                                            padding: '15px',
-                                            background: 'rgba(255,255,255,0.1)',
-                                            borderRadius: '8px',
-                                            borderLeft: '4px solid #007bff'
-                                        }}>
-                                            <strong>💡 Why this role?</strong>
-                                            <p style={{ margin: '5px 0 0 0', fontStyle: 'italic' }}>"{rec.roadmap.reasoning}"</p>
-                                        </div>
-                                    )}
-
-                                    <div className="roadmap-section">
-                                        <h3>🗺️ Your Learning Roadmap</h3>
-
-                                        {rec.roadmap.timeline && rec.roadmap.timeline.length > 0 ? (
-                                            <div className="timeline-container" style={{ marginTop: '20px' }}>
-                                                {rec.roadmap.timeline.map((phase, pIndex) => (
-                                                    <div key={pIndex} className="timeline-item" style={{
-                                                        marginBottom: '15px',
-                                                        borderLeft: '2px solid rgba(255,255,255,0.3)',
-                                                        paddingLeft: '15px'
-                                                    }}>
-                                                        <h4 style={{ color: '#fff', marginBottom: '5px' }}>{phase.phase} <span style={{ fontSize: '0.8em', opacity: 0.7 }}>({phase.duration})</span></h4>
-                                                        <ul style={{ paddingLeft: '20px', margin: '5px 0' }}>
-                                                            {phase.actions.map((action, aIndex) => (
-                                                                <li key={aIndex} style={{ color: '#ddd' }}>{action}</li>
-                                                            ))}
-                                                        </ul>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            /* Fallback for old data or simpler structure */
-                                            rec.roadmap.priorityActions?.length > 0 && (
-                                                <>
-                                                    <strong>Priority Actions:</strong>
-                                                    {rec.roadmap.priorityActions.map((action, i) => (
-                                                        <div key={i} className="roadmap-item">
-                                                            <strong>Priority {action.priority}:</strong> {action.action}
-                                                        </div>
-                                                    ))}
-                                                </>
-                                            )
-                                        )}
-
-                                        {rec.roadmap.certifications?.length > 0 && (
-                                            <div style={{ marginTop: '15px' }}>
-                                                <strong>📜 Recommended Certifications:</strong>
-                                                {rec.roadmap.certifications.map((cert, i) => (
-                                                    <div key={i} style={{ margin: '5px 0' }}>
-                                                        • {cert.name} <span className={`badge badge-${cert.priority === 'High' ? 'primary' : 'secondary'}`}>{cert.priority} Priority</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-
-                                        {rec.roadmap.estimatedTimeMonths && !rec.roadmap.estimatedTime && (
-                                            <div style={{ marginTop: '15px' }}>
-                                                <strong>⏱️ Estimated Time:</strong> {rec.roadmap.estimatedTimeMonths} months
-                                            </div>
-                                        )}
-                                        {rec.roadmap.estimatedTime && (
-                                            <div style={{ marginTop: '15px' }}>
-                                                <strong>⏱️ Total Estimated Time:</strong> {rec.roadmap.estimatedTime}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {rec.roadmap.suggestedMentors?.length > 0 && (
-                                        <div className="mentor-suggestions">
-                                            <h4>👨‍🏫 Suggested Mentors for This Path</h4>
-                                            {rec.roadmap.suggestedMentors.slice(0, 3).map((mentor, i) => (
-                                                <div key={i} className="mentor-card-small">
-                                                    <div>
-                                                        <strong>{mentor.name}</strong><br />
-                                                        <small>{mentor.title}</small><br />
-                                                        <small>⭐ {mentor.reputationScore || 0} • {mentor.studentsMentored || 0} students mentored</small>
-                                                    </div>
-                                                    <div>
-                                                        <small>₹{mentor.pricingSingleSession}/session</small>
-                                                    </div>
+                                    <div className="roadmap-section" style={{ borderTop: '1px solid var(--glass-border)', paddingTop: '24px' }}>
+                                        <h4 style={{ marginBottom: '16px' }}>Suggested Roadmap</h4>
+                                        <p style={{ fontStyle: 'italic', color: 'var(--text-muted)', marginBottom: '16px' }}>{rec.roadmap?.reasoning}</p>
+                                        <div className="timeline">
+                                            {rec.roadmap?.timeline?.map((phase, i) => (
+                                                <div key={i} className="timeline-phase" style={{ marginBottom: '16px' }}>
+                                                    <div style={{ fontWeight: 'bold' }}>{phase.phase} <span style={{ fontWeight: 'normal', color: 'var(--text-muted)' }}>- {phase.duration}</span></div>
+                                                    <ul style={{ marginTop: '8px', paddingLeft: '20px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                                                        {phase.actions.map((action, j) => <li key={j}>{action}</li>)}
+                                                    </ul>
                                                 </div>
                                             ))}
                                         </div>
-                                    )}
-                                </div>
-                            ))
-                        )}
-                    </div>
+                                    </div>
 
-                    <div style={{ textAlign: 'center', marginTop: '30px', paddingBottom: '30px' }}>
-                        <button className="btn btn-secondary" onClick={() => navigate('/dashboard')} style={{ marginRight: '10px' }}>
-                            ← Back to Dashboard
-                        </button>
-                        <button className="btn btn-primary" onClick={regenerateRecommendations}>
-                            🔄 Regenerate Recommendations
-                        </button>
-                    </div>
+                                    <div className="skills-gap" style={{ marginTop: '24px' }}>
+                                        <h4 style={{ marginBottom: '8px' }}>Skills to Focus On</h4>
+                                        <div className="tags" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                                            {rec.roadmap?.skillsToLearn?.map(skill => (
+                                                <span key={skill} className="skill-tag" style={{ background: '#EF444411', color: '#EF4444', padding: '4px 12px', borderRadius: '4px', fontSize: '0.85rem' }}>{skill}</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        {visibleCount < recommendations.length && (
+                            <div style={{ textAlign: 'center', marginTop: '20px' }}>
+                                <button className="btn-secondary" onClick={() => setVisibleCount(prev => prev + 5)}>View More Recommendations</button>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                <div className="actions" style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '40px' }}>
+                    <button className="btn-secondary" onClick={handleRefresh}>Refresh recommendations</button>
+                    <button className="btn-primary" onClick={() => navigate('/dashboard')}>Back to Dashboard</button>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 

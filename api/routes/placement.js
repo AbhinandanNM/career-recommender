@@ -22,7 +22,7 @@ router.get('/search', authMiddleware, roleMiddleware('placement_officer'), async
         }
 
         if (graduationYear) {
-            query.graduation_year = parseInt(graduationYear);
+            query.graduationYear = parseInt(graduationYear);
         }
 
         if (minCgpa) {

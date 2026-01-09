@@ -1,101 +1,89 @@
-/* Student Profile Neon Styles */
-
 .profile-header {
-    background: var(--bg-panel);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 40px;
-    border-radius: 16px;
-    margin-bottom: 40px;
+    padding: 48px;
+    margin-bottom: 48px;
+    margin-top: 24px;
     text-align: center;
-    position: relative;
-    overflow: hidden;
-}
-
-.profile-header::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--primary), transparent);
 }
 
 .profile-photo {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    display: inline-flex;
+    width: 120px;
+    height: 120px;
+    border-radius: 60px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 40px;
-    margin-bottom: 15px;
-    border: 2px solid var(--primary);
-    box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0 auto 24px auto;
+}
+
+.profile-header h2 {
+    font-size: 2.25rem;
+    font-weight: 300;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
 }
 
 .section-title {
+    font-size: 1.1rem;
+    font-weight: 500;
     color: var(--primary);
-    margin: 40px 0 20px 0;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 48px 0 24px 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--glass-border);
 }
 
 .skills-container {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 15px;
+    gap: 10px;
+    margin-bottom: 16px;
 }
 
 .skill-tag {
-    background: rgba(0, 243, 255, 0.1);
-    color: var(--primary);
-    padding: 10px 20px;
-    border-radius: 30px;
+    padding: 8px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
     font-size: 0.9rem;
-    font-weight: 500;
-    border: 1px solid var(--primary);
+    color: var(--text-main);
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
 .skill-tag:hover {
-    background: var(--primary);
-    color: #000;
-    box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
-}
-
-.add-skill-btn {
-    background: transparent;
-    color: var(--text-muted);
-    border: 1px dashed rgba(255, 255, 255, 0.3);
-}
-
-.add-skill-btn:hover {
-    border-color: var(--primary);
-    color: var(--primary);
-    background: transparent;
+    background: rgba(239, 68, 68, 0.05);
+    border-color: rgba(239, 68, 68, 0.2);
+    color: #FCA5A5;
 }
 
 .logout-btn-abs {
-    position: absolute;
-    top: 25px;
-    right: 30px;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    position: fixed;
+    top: 32px;
+    right: 32px;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
     color: var(--text-muted);
-    padding: 8px 20px;
-    border-radius: 20px;
+    padding: 10px 24px;
+    border-radius: 12px;
     cursor: pointer;
     transition: all 0.3s ease;
+    z-index: 100;
 }
 
 .logout-btn-abs:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    box-shadow: 0 0 10px rgba(255, 0, 85, 0.3);
+    background: rgba(239, 68, 68, 0.1);
+    color: #FCA5A5;
+    border-color: rgba(239, 68, 68, 0.2);
+}
+
+.suggestion-item:hover {
+    background: rgba(100, 181, 246, 0.1) !important;
 }

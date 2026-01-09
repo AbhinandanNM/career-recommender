@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { API } from '../services/api';
-import VideoBackground from '../components/VideoBackground';
 import './Auth.css';
 
 const Register = () => {
     const navigate = useNavigate();
     const { user, login } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const [role, setRole] = useState('student');
     const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
     const [error, setError] = useState('');
@@ -47,10 +48,8 @@ const Register = () => {
             });
 
             if (response.success) {
-                setSuccess('Registration successful! Logging you in...');
-                // Auto-login
+                setSuccess('Registration successful! Accessing platform...');
                 login(response.user, response.token);
-                // Redirect will happen automatically via useEffect when user state changes
             } else {
                 setError(response.message || 'Registration failed');
             }
@@ -60,43 +59,52 @@ const Register = () => {
     };
 
     return (
-        <>
-            <VideoBackground />
-            <div className="auth-container">
-                <div className="header">
-                    <h1>🎓 Career Recommender</h1>
-                    <p>Create your account</p>
-                </div>
+        <div className="auth-container">
+            <button className="theme-toggle-corner" onClick={toggleTheme}>
+                {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            </button>
 
-                <div className="role-selector">
+            <div className="auth-header" style={{ textAlign: 'center', marginBottom: '40px' }}>
+                <h1 className="auth-title" style={{ fontSize: '3rem', fontWeight: '800' }}>Join Career Recommender</h1>
+                <p className="auth-subtitle" style={{ color: 'var(--text-muted)' }}>Create your account to start your journey</p>
+            </div>
+
+            <div className="auth-form-wrapper" style={{ maxWidth: '450px', margin: '0 auto' }}>
+                <div className="role-selector" style={{ display: 'flex', gap: '8px', marginBottom: '24px', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '12px' }}>
                     {['student', 'mentor', 'placement_officer'].map((r) => (
                         <div
                             key={r}
-                            className={`role-card ${role === r ? 'active' : ''}`}
+                            className={`role-tab ${role === r ? 'active' : ''}`}
                             onClick={() => setRole(r)}
+                            style={{
+                                flex: 1,
+                                textAlign: 'center',
+                                padding: '10px',
+                                cursor: 'pointer',
+                                borderRadius: '8px',
+                                fontSize: '0.85rem',
+                                fontWeight: '600',
+                                transition: 'all 0.3s',
+                                background: role === r ? 'var(--primary)' : 'transparent',
+                                color: role === r ? '#000' : 'var(--text-muted)'
+                            }}
                         >
-                            <div className="role-icon">
-                                {r === 'student' ? '👨‍🎓' : r === 'mentor' ? '👨‍🏫' : '💼'}
-                            </div>
-                            <div className="role-name">
-                                {r === 'student' ? 'Student' : r === 'mentor' ? 'Mentor' : 'Placement Officer'}
-                            </div>
+                            {r === 'student' ? 'Student' : r === 'mentor' ? 'Mentor' : 'PO'}
                         </div>
                     ))}
                 </div>
 
-                <div className="auth-form glass-card">
-                    {error && <div className="error-message">{error}</div>}
-                    {success && <div className="success-message">{success}</div>}
+                <div className="auth-form glass-panel" style={{ padding: '40px' }}>
+                    {error && <div className="error-message" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444', padding: '12px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem' }}>{error}</div>}
+                    {success && <div className="success-message" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10B981', padding: '12px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem' }}>{success}</div>}
 
                     <form onSubmit={handleSubmit}>
                         <div className="form-group">
-                            <label htmlFor="name">Full Name</label>
+                            <label>Legal Full Name</label>
                             <input
                                 type="text"
-                                id="name"
                                 className="form-control"
-                                placeholder="Enter your full name"
+                                placeholder="e.g., Jane Smith"
                                 required
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -104,12 +112,11 @@ const Register = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="email">Email Address</label>
+                            <label>Institutional Email</label>
                             <input
                                 type="email"
-                                id="email"
                                 className="form-control"
-                                placeholder="Enter your email"
+                                placeholder="name@institution.edu"
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -117,12 +124,11 @@ const Register = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="password">Password</label>
+                            <label>Create Password</label>
                             <input
                                 type="password"
-                                id="password"
                                 className="form-control"
-                                placeholder="Create a password (min 6 characters)"
+                                placeholder="Minimum 6 characters"
                                 minLength="6"
                                 required
                                 value={formData.password}
@@ -131,29 +137,28 @@ const Register = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="confirmPassword">Confirm Password</label>
+                            <label>Confirm Password</label>
                             <input
                                 type="password"
-                                id="confirmPassword"
                                 className="form-control"
-                                placeholder="Confirm your password"
+                                placeholder="Re-enter password"
                                 required
                                 value={formData.confirmPassword}
                                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                             />
                         </div>
 
-                        <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '20px' }}>
-                            Create Account
+                        <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '24px', padding: '14px' }}>
+                            Initialize Account
                         </button>
                     </form>
 
-                    <div className="auth-link">
-                        Already have an account? <Link to="/login">Sign In</Link>
+                    <div className="auth-footer" style={{ marginTop: '24px', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                        Already have credentials? <Link to="/login" style={{ color: 'var(--primary)', fontWeight: '600' }}>Sign In</Link>
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 

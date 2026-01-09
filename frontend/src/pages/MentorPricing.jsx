@@ -18,36 +18,36 @@ const MentorPricing = () => {
     return (
         <div className="container">
             <button className="logout-btn-mentor" onClick={() => { logout(); navigate('/login'); }}>Logout</button>
-            <div className="mentor-header">
-                <h1>💰 Manage Your Pricing</h1>
-                <p>Set your rates for mentorship sessions</p>
+            <div className="mentor-header glass-panel">
+                <h1>Monetization Strategy</h1>
+                <p style={{ color: 'var(--text-muted)' }}>Configure your professional service metrics</p>
             </div>
 
-            <div className="glass-card pricing-card">
+            <div className="glass-panel" style={{ padding: '48px' }}>
                 <form onSubmit={handleUpdate}>
                     <div className="grid grid-3">
                         <div className="form-group">
                             <label htmlFor="priceSingle">Single Session (₹)</label>
                             <input type="number" id="priceSingle" className="form-control" placeholder="e.g., 499" />
-                            <small style={{ color: '#aaa' }}>30-minute 1:1 mentorship call</small>
+                            <small style={{ color: 'var(--text-muted)', display: 'block', marginTop: '8px' }}>Institutional 1:1 Research Call</small>
                         </div>
                         <div className="form-group">
-                            <label htmlFor="priceMonthly">Monthly Plan (₹)</label>
+                            <label htmlFor="priceMonthly">Strategic Monthly Plan (₹)</label>
                             <input type="number" id="priceMonthly" className="form-control" placeholder="e.g., 1999" />
-                            <small style={{ color: '#aaa' }}>4 sessions + chat support</small>
+                            <small style={{ color: 'var(--text-muted)', display: 'block', marginTop: '8px' }}>Recursive Support + Analysis</small>
                         </div>
                         <div className="form-group">
-                            <label htmlFor="pricePackage">Placement Package (₹)</label>
+                            <label htmlFor="pricePackage">Placement Acceleration (₹)</label>
                             <input type="number" id="pricePackage" className="form-control" placeholder="e.g., 4999" />
-                            <small style={{ color: '#aaa' }}>End-to-end placement preparation</small>
+                            <small style={{ color: 'var(--text-muted)', display: 'block', marginTop: '8px' }}>Comprehensive Roadmap Execution</small>
                         </div>
                     </div>
 
-                    <div style={{ marginTop: '30px', textAlign: 'center' }}>
-                        <button type="submit" className="btn btn-primary btn-large">Update Pricing</button>
-                        <button type="button" className="btn btn-secondary"
+                    <div style={{ marginTop: '48px', textAlign: 'center', display: 'flex', justifyContent: 'center', gap: '16px' }}>
+                        <button type="submit" className="btn-primary">Update Parameters</button>
+                        <button type="button" className="btn-secondary"
                             onClick={() => navigate('/mentor-profile')}>
-                            Back to Profile
+                            Return to Profile
                         </button>
                     </div>
                 </form>

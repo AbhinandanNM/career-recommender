@@ -19,28 +19,15 @@ router.get('/:id', authMiddleware, async (req, res) => {
         const messages = await OfficialMessage.find({
             $or: [{ sender: userId }, { receiver: userId }]
         })
-            .populate('sender', 'name')
-            .populate('receiver', 'name')
+            .populate('sender', 'name role avatar')
+            .populate('receiver', 'name role avatar')
             .sort({ timestamp: -1 })
             .limit(100);
 
-        // Format to match old SQL response
-        const formattedMessages = messages.map(msg => {
-            const obj = msg.toObject();
-            obj.sender_id = msg.sender._id;
-            obj.sender_name = msg.sender.name;
-            obj.receiver_id = msg.receiver._id;
-            obj.receiver_name = msg.receiver.name;
-            // Removed nested objects to keep it flat as SQL result usually is
-            delete obj.sender;
-            delete obj.receiver;
-            return obj;
-        });
-
         res.json({
             success: true,
-            count: formattedMessages.length,
-            messages: formattedMessages
+            count: messages.length,
+            messages: messages
         });
     } catch (error) {
         console.error('Get messages error:', error);

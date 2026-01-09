@@ -7,24 +7,24 @@ const StudentProfileSchema = new mongoose.Schema({
         required: true,
         unique: true
     },
-    first_name: { type: String, required: true },
-    last_name: { type: String },
+    firstName: { type: String, required: true },
+    lastName: { type: String },
     phone: String,
     college: String,
     degree: String,
     branch: String,
-    graduation_year: Number,
-    current_semester: Number,
+    graduationYear: Number,
+    currentSemester: Number,
     cgpa: Number,
     skills: [String], // Array of strings
     interests: String,
     internships: String,
     projects: String,
-    resume_url: String,
-    linkedin_url: String,
-    github_url: String
+    resumeUrl: String,
+    linkedinUrl: String,
+    githubUrl: String
 }, {
-    timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
+    timestamps: true,
     toJSON: { virtuals: true },
     toObject: { virtuals: true }
 });

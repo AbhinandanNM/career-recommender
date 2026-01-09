@@ -75,13 +75,20 @@ router.post('/update', authMiddleware, roleMiddleware('mentor'), async (req, res
 });
 
 // POST /mentor/session/create - Create mentor session
-router.post('/session/create', authMiddleware, roleMiddleware('mentor', 'student'), async (req, res) => {
+router.post('/session/create', authMiddleware, async (req, res) => {
     try {
         const { mentorId, studentId, sessionType, sessionDate, durationMinutes, price } = req.body;
 
+        // Use req.user.id as studentId if the user is a student
+        const actualStudentId = req.user.role === 'student' ? req.user.id : studentId;
+
+        if (!actualStudentId) {
+            return res.status(400).json({ success: false, message: 'Student ID is required' });
+        }
+
         const session = await MentorSession.create({
             mentor: mentorId,
-            student: studentId,
+            student: actualStudentId,
             session_type: sessionType,
             session_date: sessionDate,
             duration_minutes: durationMinutes,
@@ -100,6 +107,28 @@ router.post('/session/create', authMiddleware, roleMiddleware('mentor', 'student
             success: false,
             message: 'Error creating session'
         });
+    }
+});
+
+// GET /mentor/sessions - Get scheduled sessions for the logged-in user
+router.get('/sessions', authMiddleware, async (req, res) => {
+    try {
+        const query = req.user.role === 'mentor'
+            ? { mentor: req.user.id }
+            : { student: req.user.id };
+
+        const sessions = await MentorSession.find(query)
+            .populate('mentor', 'name email')
+            .populate('student', 'name email')
+            .sort({ session_date: 1 });
+
+        res.json({
+            success: true,
+            sessions
+        });
+    } catch (error) {
+        console.error('Get sessions error:', error);
+        res.status(500).json({ success: false, message: 'Error fetching sessions' });
     }
 });
 
@@ -128,6 +157,44 @@ router.post('/message/reply', authMiddleware, roleMiddleware('mentor'), async (r
             success: false,
             message: 'Error sending reply'
         });
+    }
+});
+
+// GET /mentor/discover - Get all mentors (for students)
+router.get('/discover', authMiddleware, async (req, res) => {
+    try {
+        const mentors = await MentorProfile.find()
+            .populate('user', 'name email')
+            .lean();
+
+        res.json({
+            success: true,
+            mentors
+        });
+    } catch (error) {
+        console.error('Discover mentors error:', error);
+        res.status(500).json({ success: false, message: 'Error fetching mentors' });
+    }
+});
+
+// GET /mentor/:id - Get specific mentor details
+router.get('/:id', authMiddleware, async (req, res) => {
+    try {
+        const mentor = await MentorProfile.findOne({ user: req.params.id })
+            .populate('user', 'name email')
+            .lean();
+
+        if (!mentor) {
+            return res.status(404).json({ success: false, message: 'Mentor not found' });
+        }
+
+        res.json({
+            success: true,
+            mentor
+        });
+    } catch (error) {
+        console.error('Get mentor error:', error);
+        res.status(500).json({ success: false, message: 'Error fetching mentor details' });
     }
 });
 

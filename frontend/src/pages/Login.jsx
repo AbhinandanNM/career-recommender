@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { API } from '../services/api';
-import VideoBackground from '../components/VideoBackground';
 import './Auth.css';
 
 const Login = () => {
     const navigate = useNavigate();
     const { login, user } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const [role, setRole] = useState('student');
-    const [formData, setFormData] = useState({ email: '', password: '' });
+    const [formData, setFormData] = useState({ email: '', password: '', verificationCode: '' });
     const [error, setError] = useState('');
 
     const getDashboardUrl = (role) => {
@@ -48,42 +49,54 @@ const Login = () => {
     };
 
     return (
-        <>
-            <VideoBackground />
-            <div className="auth-container">
-                <div className="header">
-                    <h1>🎓 Career Recommender</h1>
-                    <p>Sign in to continue</p>
-                </div>
+        <div className="auth-container">
+            <button className="theme-toggle-corner" onClick={toggleTheme}>
+                {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            </button>
 
-                <div className="role-selector">
+            <div className="auth-header" style={{ textAlign: 'center', marginBottom: '40px' }}>
+                <h1 className="auth-title" style={{ fontSize: '3rem', fontWeight: '800' }}>Career Recommender</h1>
+                <p className="auth-subtitle" style={{ color: 'var(--text-muted)' }}>Login to access your personalized career guide</p>
+            </div>
+
+            <div className="auth-form-wrapper" style={{ maxWidth: '450px', margin: '0 auto' }}>
+                <div className="role-selector" style={{ display: 'flex', gap: '8px', marginBottom: '24px', background: 'rgba(255,255,255,0.03)', padding: '4px', borderRadius: '12px' }}>
                     {['student', 'mentor', 'placement_officer'].map((r) => (
                         <div
                             key={r}
-                            className={`role-card ${role === r ? 'active' : ''}`}
-                            onClick={() => setRole(r)}
+                            className={`role-tab ${role === r ? 'active' : ''}`}
+                            onClick={() => {
+                                setRole(r);
+                                setFormData({ ...formData, verificationCode: '' });
+                            }}
+                            style={{
+                                flex: 1,
+                                textAlign: 'center',
+                                padding: '10px',
+                                cursor: 'pointer',
+                                borderRadius: '8px',
+                                fontSize: '0.85rem',
+                                fontWeight: '600',
+                                transition: 'all 0.3s',
+                                background: role === r ? 'var(--primary)' : 'transparent',
+                                color: role === r ? '#000' : 'var(--text-muted)'
+                            }}
                         >
-                            <div className="role-icon">
-                                {r === 'student' ? '👨‍🎓' : r === 'mentor' ? '👨‍🏫' : '💼'}
-                            </div>
-                            <div className="role-name">
-                                {r === 'student' ? 'Student' : r === 'mentor' ? 'Mentor' : 'Placement Officer'}
-                            </div>
+                            {r === 'student' ? 'Student' : r === 'mentor' ? 'Mentor' : 'PO'}
                         </div>
                     ))}
                 </div>
 
-                <div className="auth-form glass-card">
-                    {error && <div className="error-message">{error}</div>}
+                <div className="auth-form glass-panel" style={{ padding: '40px' }}>
+                    {error && <div className="error-message" style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#EF4444', padding: '12px', borderRadius: '8px', marginBottom: '20px', fontSize: '0.9rem' }}>{error}</div>}
 
                     <form onSubmit={handleSubmit}>
                         <div className="form-group">
-                            <label htmlFor="email">Email Address</label>
+                            <label>Email Address</label>
                             <input
                                 type="email"
-                                id="email"
                                 className="form-control"
-                                placeholder="Enter your email"
+                                placeholder="name@institution.edu"
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -91,31 +104,44 @@ const Login = () => {
                         </div>
 
                         <div className="form-group">
-                            <label htmlFor="password">Password</label>
+                            <label>Security Password</label>
                             <input
                                 type="password"
-                                id="password"
                                 className="form-control"
-                                placeholder="Enter your password"
+                                placeholder="••••••••"
                                 required
                                 value={formData.password}
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                             />
                         </div>
 
-                        <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '20px' }}>
-                            Sign In
+                        {role === 'placement_officer' && (
+                            <div className="form-group">
+                                <label>Verification Code</label>
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    placeholder="Enter PO Code"
+                                    required
+                                    value={formData.verificationCode}
+                                    onChange={(e) => setFormData({ ...formData, verificationCode: e.target.value })}
+                                />
+                                <small style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginTop: '8px', display: 'block' }}>Required for credential validation.</small>
+                            </div>
+                        )}
+
+                        <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '24px', padding: '14px' }}>
+                            Access Dashboard
                         </button>
                     </form>
 
-                    <div className="auth-link">
-                        Don't have an account? <Link to="/register">Sign Up</Link>
+                    <div className="auth-footer" style={{ marginTop: '24px', textAlign: 'center', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                        New to the platform? <Link to="/register" style={{ color: 'var(--primary)', fontWeight: '600' }}>Create Academy Account</Link>
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 
 export default Login;
-

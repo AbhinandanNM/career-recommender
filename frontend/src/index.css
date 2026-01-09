@@ -1,49 +1,74 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@300;400;500;600&display=swap');
 
 :root {
-  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.6;
-  font-weight: 400;
+  /* Common Variables */
+  --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Poppins', sans-serif;
+  --transition-speed: 0.3s;
 
-  /* New Professional Palette */
-  --primary: #4A90E2;
-  /* Light Blue - Trustworthy */
-  --primary-dark: #357ABD;
-  --secondary: #FF80AB;
-  /* Soft Pink - Accent */
+  /* Theme Variables (Default Dark) */
+  --primary: #64B5F6;
+  --primary-dark: #42A5F5;
+  --secondary: #CE93D8;
+  --accent: #81C784;
 
-  --bg-color: #F5F7FA;
-  /* Off-white */
-  --surface-color: #FFFFFF;
+  --bg-color: #0F172A;
+  --surface-color: rgba(15, 23, 42, 0.6);
+  --surface-light: rgba(255, 255, 255, 0.03);
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  --input-bg: rgba(255, 255, 255, 0.05);
+}
 
-  --text-main: #2C3E50;
-  /* Dark Blue/Grey - High Contrast */
-  --text-muted: #5D6D7E;
+:root[data-theme='light'] {
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --secondary: #9333EA;
+  --accent: #10B981;
 
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.8);
-  --glass-shadow: 0 8px 32px 0 rgba(74, 144, 226, 0.1);
+  --bg-color: #F8FAFC;
+  --surface-color: rgba(255, 255, 255, 0.8);
+  --surface-light: rgba(15, 23, 42, 0.03);
+  --text-main: #0F172A;
+  --text-muted: #64748B;
+  --glass-border: rgba(15, 23, 42, 0.1);
+  --glass-shadow: 0 10px 40px rgba(15, 23, 42, 0.1);
+  --input-bg: rgba(15, 23, 42, 0.03);
+}
 
-  --font-heading: 'Inter', sans-serif;
-
-  color-scheme: light;
-  color: var(--text-main);
-  background-color: var(--bg-color);
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
   min-height: 100vh;
+  font-family: var(--font-main);
+  line-height: 1.6;
+  font-weight: 400;
   background-color: var(--bg-color);
   color: var(--text-main);
+  transition: background-color var(--transition-speed), color var(--transition-speed);
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(100, 181, 246, 0.03), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+  z-index: -1;
+  pointer-events: none;
 }
 
 h1,
@@ -53,118 +78,207 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
-  color: var(--text-main);
-  font-weight: 600;
-  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-top: 0;
 }
 
 h1 {
-  font-size: 3.2em;
+  font-size: 2.5rem;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: var(--primary);
-  color: white;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 6px rgba(74, 144, 226, 0.2);
+h2 {
+  font-size: 1.8rem;
 }
 
-button:hover {
-  background-color: var(--primary-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 12px rgba(74, 144, 226, 0.3);
+h3 {
+  font-size: 1.3rem;
 }
 
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-/* Glass Card Utility */
-.glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  box-shadow: var(--glass-shadow);
-  color: var(--text-main);
-}
-
-/* Video Background Container */
-.video-bg-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  overflow: hidden;
-}
-
-.video-bg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.video-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(245, 247, 250, 0.85);
-  /* Heavy light overlay to mute the video */
-  backdrop-filter: blur(2px);
-}
-
-/* Utility Classes */
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 20px;
-  position: relative;
-  z-index: 1;
+  padding: 60px 24px;
+}
+
+/* Layout Utilities */
+.grid {
+  display: grid;
+  gap: 24px;
+}
+
+.grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+}
+
+.grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+/* Glass Panels */
+.glass-panel {
+  background: var(--surface-color);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+  padding: 32px;
+}
+
+.glass-card {
+  background: var(--surface-light);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 24px;
+  transition: all var(--transition-speed);
+  display: flex;
+  flex-direction: column;
+}
+
+.glass-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* Buttons */
+button,
+.btn {
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid transparent;
+  font-family: var(--font-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
 }
 
 .btn-primary {
-  background-color: var(--primary);
+  background: var(--primary);
   color: white;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-light);
+  border-color: var(--text-muted);
 }
 
 .btn-accent {
-  background-color: white;
-  color: var(--primary);
-  border: 2px solid var(--primary);
-}
-
-.btn-accent:hover {
-  background-color: var(--primary);
+  background: var(--accent);
   color: white;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
+.btn-accent:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
 }
 
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
+.btn-large {
+  padding: 14px 32px;
+  font-size: 1rem;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 4px;
+/* Form Controls */
+.form-group {
+  margin-bottom: 20px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #999;
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+input,
+select,
+textarea,
+.form-control {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--input-bg);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: all 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface-light);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Utilities */
+.text-muted {
+  color: var(--text-muted);
+}
+
+.mt-20 {
+  margin-top: 20px;
+}
+
+.mb-20 {
+  margin-bottom: 20px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--surface-light);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 2rem;
+  }
+
+  .container {
+    padding: 40px 16px;
+  }
+
+  .glass-panel {
+    padding: 24px;
+  }
 }

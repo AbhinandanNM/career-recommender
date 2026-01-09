@@ -15,6 +15,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use('/uploads', express.static('uploads'));
 
 // Request logging
 app.use((req, res, next) => {
@@ -29,6 +30,8 @@ const aiRoutes = require('./routes/ai');
 const mentorRoutes = require('./routes/mentor');
 const placementRoutes = require('./routes/placement');
 const messageRoutes = require('./routes/messages');
+const achievementRoutes = require('./routes/achievements');
+const mentorshipRoutes = require('./routes/mentorship');
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -37,6 +40,8 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/mentor', mentorRoutes);
 app.use('/api/placement', placementRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/achievements', achievementRoutes);
+app.use('/api/mentorship', mentorshipRoutes);
 
 // Root endpoint
 app.get('/', (req, res) => {

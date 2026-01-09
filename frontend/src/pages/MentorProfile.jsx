@@ -1,161 +1,157 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { API } from '../services/api';
+import Navbar from '../components/Navbar';
+import OrganizationManager from '../components/OrganizationManager';
+import AvatarSelector from '../components/AvatarSelector';
 import './MentorProfile.css';
 
 const MentorProfile = () => {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [message, setMessage] = useState({ text: '', type: '' });
+
     const [formData, setFormData] = useState({
-        title: '', bio: '', company: '', position: '', experienceYears: '',
-        expertiseAreas: '', qualifications: '', certifications: '',
-        priceSingle: '499', priceMonthly: '1999', pricePackage: '4999'
+        title: '',
+        bio: '',
+        expertise_areas: '',
+        experience_years: '',
+        linkedIn_url: '',
+        github_url: '',
+        portfolio_url: '',
+        organization: '',
     });
 
-    // NOTE: The original HTML did not load existing profile data, so we follow suit.
-    // If the backend supports fetching mentor profile, we should add it here.
-    // However, looking at the code, only saveMentorProfile was used in the HTML.
-
-    const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.id]: e.target.value });
+    const handleAvatarUpdate = async (newUrl) => {
+        // The avatar has been updated in the backend
+        alert('Profile picture updated successfully!');
+        // Avatar will update on next navigation/refresh
     };
+
+    useEffect(() => {
+        if (!user) return;
+        const fetchProfile = async () => {
+            try {
+                const res = await API.getMentorProfile(user.id);
+                if (res.success && res.profile) {
+                    const p = res.profile;
+                    setFormData({
+                        title: p.title || '',
+                        bio: p.bio || '',
+                        expertise_areas: Array.isArray(p.expertise_areas) ? p.expertise_areas.join(', ') : (p.expertise_areas || ''),
+                        experience_years: p.experience_years || '',
+                        linkedIn_url: p.linkedIn_url || '',
+                        github_url: p.github_url || '',
+                        portfolio_url: p.portfolio_url || '',
+                        organization: p.organization || '',
+                    });
+                }
+            } catch (err) {
+                console.error('Error:', err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchProfile();
+    }, [user]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
-        const profileData = {
-            title: formData.title,
-            bio: formData.bio,
-            company: formData.company,
-            position: formData.position,
-            experienceYears: formData.experienceYears,
-            expertiseAreas: formData.expertiseAreas.split(',').map(s => s.trim()),
-            qualifications: formData.qualifications,
-            certifications: formData.certifications,
-            pricingSingleSession: formData.priceSingle,
-            pricingMonthly: formData.priceMonthly,
-            pricingPackage: formData.pricePackage
-        };
-
+        setSaving(true);
         try {
-            const response = await API.saveMentorProfile(profileData);
-            if (response.success) {
-                alert('Profile saved successfully!');
+            const data = {
+                title: formData.title,
+                bio: formData.bio,
+                experienceYears: parseInt(formData.experience_years) || 0,
+                expertiseAreas: formData.expertise_areas,
+                linkedInUrl: formData.linkedIn_url,
+                githubUrl: formData.github_url,
+                portfolioUrl: formData.portfolio_url,
+                organization: formData.organization
+            };
+            const res = await API.saveMentorProfile(data);
+            if (res.success) {
+                setMessage({ text: 'Professional profile updated.', type: 'success' });
             } else {
-                alert('Error: ' + response.message);
+                setMessage({ text: res.message, type: 'error' });
             }
-        } catch (error) {
-            alert('Error saving profile: ' + error.message);
+        } catch (err) {
+            setMessage({ text: 'Update failed.', type: 'error' });
+        } finally {
+            setSaving(false);
         }
     };
 
-    if (!user || user.role !== 'mentor') return null;
+
+
+    if (loading) return (
+        <div style={{ padding: '100px', textAlign: 'center' }}>
+            <div className="loading-spinner"></div>
+            <p style={{ marginTop: '20px', color: 'var(--text-muted)' }}>Synchronizing Professional Data...</p>
+        </div>
+    );
 
     return (
-        <div>
-            <button className="logout-btn-mentor" onClick={() => { logout(); navigate('/login'); }}>Logout</button>
-            <div className="container">
-                <div className="mentor-header">
-                    <div className="mentor-photo">👨‍🏫</div>
-                    <h2>{user.name}</h2>
-                    <p>{user.email}</p>
-                    <div className="stats-row">
-                        <div className="stat-item">
-                            <div style={{ fontSize: '20px', fontWeight: 'bold' }}>0</div>
-                            <div style={{ fontSize: '13px' }}>Followers</div>
-                        </div>
-                        <div className="stat-item">
-                            <div style={{ fontSize: '20px', fontWeight: 'bold' }}>0</div>
-                            <div style={{ fontSize: '13px' }}>Students Mentored</div>
-                        </div>
-                        <div className="stat-item">
-                            <div style={{ fontSize: '20px', fontWeight: 'bold' }}>0.0</div>
-                            <div style={{ fontSize: '13px' }}>Reputation</div>
-                        </div>
-                    </div>
-                </div>
+        <div className="mentor-profile-page">
+            <Navbar />
+            <div className="container" style={{ marginTop: '40px', paddingBottom: '100px' }}>
+                <header className="page-header" style={{ marginBottom: '60px' }}>
+                    <h1 style={{ fontSize: '2.5rem', fontWeight: '600' }}>Mentor Profile</h1>
+                    <p style={{ color: 'var(--text-muted)' }}>Manage your institutional mentorship presence and organization affiliations.</p>
+                </header>
 
-                <div className="glass-card">
-                    <form onSubmit={handleSubmit}>
-                        <h3 className="section-title" style={{ marginTop: 0 }}>Professional Information</h3>
-                        <div className="form-group">
-                            <label htmlFor="title">Professional Title *</label>
-                            <input type="text" id="title" className="form-control"
-                                placeholder="e.g., Senior Software Engineer at Google" required
-                                value={formData.title} onChange={handleChange} />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="bio">Bio *</label>
-                            <textarea id="bio" className="form-control" rows="4" placeholder="Tell students about yourself..."
-                                required value={formData.bio} onChange={handleChange}></textarea>
-                        </div>
-                        <div className="grid grid-2">
-                            <div className="form-group">
-                                <label htmlFor="company">Company</label>
-                                <input type="text" id="company" className="form-control"
-                                    value={formData.company} onChange={handleChange} />
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="position">Position</label>
-                                <input type="text" id="position" className="form-control"
-                                    value={formData.position} onChange={handleChange} />
-                            </div>
-                        </div>
-                        <div className="grid grid-2">
-                            <div className="form-group">
-                                <label htmlFor="experienceYears">Years of Experience</label>
-                                <input type="number" id="experienceYears" className="form-control" min="0"
-                                    value={formData.experienceYears} onChange={handleChange} />
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="expertiseAreas">Expertise Areas (comma-separated)</label>
-                                <input type="text" id="expertiseAreas" className="form-control"
-                                    placeholder="e.g., Python, AI/ML, Data Science"
-                                    value={formData.expertiseAreas} onChange={handleChange} />
-                            </div>
-                        </div>
+                <div className="grid grid-2" style={{ alignItems: 'start', gap: '40px' }}>
+                    <div className="profile-form glass-panel" style={{ padding: '40px' }}>
+                        {message.text && <div className={`message-banner ${message.type}`} style={{ padding: '16px', borderRadius: '8px', marginBottom: '24px', background: message.type === 'success' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', color: message.type === 'success' ? '#10B981' : '#EF4444' }}>{message.text}</div>}
 
-                        <h3 className="section-title">Qualifications & Certifications</h3>
-                        <div className="form-group">
-                            <label htmlFor="qualifications">Qualifications</label>
-                            <textarea id="qualifications" className="form-control" rows="3"
-                                placeholder="List your degrees and qualifications..."
-                                value={formData.qualifications} onChange={handleChange}></textarea>
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="certifications">Certifications</label>
-                            <textarea id="certifications" className="form-control" rows="3"
-                                placeholder="List your professional certifications..."
-                                value={formData.certifications} onChange={handleChange}></textarea>
-                        </div>
+                        <AvatarSelector
+                            currentAvatar={user?.avatar || user?.display_avatar}
+                            onUpdate={handleAvatarUpdate}
+                            role="mentor"
+                        />
 
-                        <h3 className="section-title">Pricing</h3>
-                        <div className="grid grid-3">
+                        <form onSubmit={handleSubmit} style={{ marginTop: '32px' }}>
                             <div className="form-group">
-                                <label htmlFor="priceSingle">Single Session (₹)</label>
-                                <input type="number" id="priceSingle" className="form-control"
-                                    value={formData.priceSingle} onChange={handleChange} />
+                                <label>Professional Title</label>
+                                <input type="text" className="form-control" value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} placeholder="e.g. Senior Software Architect" required />
                             </div>
-                            <div className="form-group">
-                                <label htmlFor="priceMonthly">Monthly Plan (₹)</label>
-                                <input type="number" id="priceMonthly" className="form-control"
-                                    value={formData.priceMonthly} onChange={handleChange} />
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="pricePackage">Placement Package (₹)</label>
-                                <input type="number" id="pricePackage" className="form-control"
-                                    value={formData.pricePackage} onChange={handleChange} />
-                            </div>
-                        </div>
 
-                        <div style={{ display: 'flex', gap: '15px', marginTop: '30px' }}>
-                            <button type="submit" className="btn btn-primary">Save Profile</button>
-                            <button type="button" className="btn btn-secondary" onClick={() => navigate('/messages')}>
-                                View Messages
+                            <div className="form-group">
+                                <label>Professional Biography</label>
+                                <textarea className="form-control" rows="4" value={formData.bio} onChange={e => setFormData({ ...formData, bio: e.target.value })} placeholder="Describe your professional journey..." required></textarea>
+                            </div>
+
+                            <div className="grid grid-2">
+                                <div className="form-group">
+                                    <label>Years of Experience</label>
+                                    <input type="number" className="form-control" value={formData.experience_years} onChange={e => setFormData({ ...formData, experience_years: e.target.value })} />
+                                </div>
+                                <div className="form-group">
+                                    <label>Expertise Areas (comma separated)</label>
+                                    <input type="text" className="form-control" value={formData.expertise_areas} onChange={e => setFormData({ ...formData, expertise_areas: e.target.value })} placeholder="React, Node.js, AI" />
+                                </div>
+                            </div>
+
+                            <div className="form-group">
+                                <label>LinkedIn URL</label>
+                                <input type="url" className="form-control" value={formData.linkedIn_url} onChange={e => setFormData({ ...formData, linkedIn_url: e.target.value })} />
+                            </div>
+
+                            <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '24px' }} disabled={saving}>
+                                {saving ? 'Synchronizing...' : 'Update Professional Profile'}
                             </button>
-                        </div>
-                    </form>
+                        </form>
+                    </div>
+
+                    <div className="organization-section">
+                        <h2 className="section-title" style={{ textAlign: 'left', marginBottom: '24px' }}>Institutional Affiliations</h2>
+                        <OrganizationManager />
+
+
+                    </div>
                 </div>
             </div>
         </div>

@@ -11,9 +11,12 @@ import Dashboard from './pages/Dashboard';
 import StudentProfile from './pages/StudentProfile';
 import AIResults from './pages/AIResults';
 import MentorProfile from './pages/MentorProfile';
+import MentorDashboard from './pages/MentorDashboard';
 import MentorPricing from './pages/MentorPricing';
+import Mentors from './pages/Mentors';
 import Messaging from './pages/Messaging';
 import PlacementSearch from './pages/PlacementSearch';
+import PlacementDashboard from './pages/PlacementDashboard';
 
 function App() {
   return (
@@ -27,9 +30,12 @@ function App() {
           <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
           <Route path="/student-profile" element={<PrivateRoute><StudentProfile /></PrivateRoute>} />
           <Route path="/ai-results" element={<PrivateRoute><AIResults /></PrivateRoute>} />
+          <Route path="/mentor-dashboard" element={<PrivateRoute><MentorDashboard /></PrivateRoute>} />
           <Route path="/mentor-profile" element={<PrivateRoute><MentorProfile /></PrivateRoute>} />
           <Route path="/mentor-pricing" element={<PrivateRoute><MentorPricing /></PrivateRoute>} />
+          <Route path="/mentors" element={<PrivateRoute><Mentors /></PrivateRoute>} />
           <Route path="/messages" element={<PrivateRoute><Messaging /></PrivateRoute>} />
+          <Route path="/placement-dashboard" element={<PrivateRoute><PlacementDashboard /></PrivateRoute>} />
           <Route path="/placement-search" element={<PrivateRoute><PlacementSearch /></PrivateRoute>} />
 
           <Route path="*" element={<Navigate to="/" />} />

@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { API } from '../services/api';
-import VideoBackground from '../components/VideoBackground';
+import Navbar from '../components/Navbar';
+import CreateAchievement from '../components/CreateAchievement';
+import ProfessionalFeed from '../components/ProfessionalFeed';
+import MentorDiscovery from '../components/MentorDiscovery';
 import './Dashboard.css';
 
 const Dashboard = () => {
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
     const [profile, setProfile] = useState(null);
     const [recommendations, setRecommendations] = useState([]);
@@ -14,154 +17,92 @@ const Dashboard = () => {
     const [incompleteProfile, setIncompleteProfile] = useState(false);
 
     useEffect(() => {
-        if (!user || user.role !== 'student') {
-            return;
-        }
+        if (!user || user.role !== 'student') return;
 
         const loadData = async () => {
             try {
-                // Load Profile
                 const profileRes = await API.getStudentProfile(user.id);
                 if (profileRes.success && profileRes.profile) {
                     setProfile(profileRes.profile);
-                    // Check completion
-                    if (!profileRes.profile.degree || !profileRes.profile.cgpa || !profileRes.profile.skills) {
+                    const p = profileRes.profile;
+                    if (!p.degree || !p.cgpa || !p.skills || p.skills.length === 0) {
                         setIncompleteProfile(true);
                     } else {
-                        // Load Recommendations
-                        try {
-                            const recRes = await API.getAIRecommendations();
-                            if (recRes.success && recRes.recommendations) {
-                                setRecommendations(recRes.recommendations);
-                            }
-                        } catch (e) {
-                            console.error("Rec error", e);
+                        const recRes = await API.getAIRecommendations();
+                        if (recRes.success) {
+                            setRecommendations(recRes.recommendations);
                         }
                     }
                 } else {
                     setIncompleteProfile(true);
                 }
             } catch (error) {
-                console.error("Dashboard load error", error);
-                setIncompleteProfile(true); // Assuming error means no profile
+                console.error("Dashboard error:", error);
+                setIncompleteProfile(true);
             } finally {
                 setLoading(false);
             }
         };
 
         loadData();
-    }, [user, navigate]);
+    }, [user]);
 
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
-
-    const handleGenerateRecommendations = async () => {
-        navigate('/ai-results');
-    };
-
-    if (!user || user.role !== 'student') {
-        return null;
-    }
-
-    if (loading) return <div className="container" style={{ textAlign: 'center', marginTop: '50px' }}>Loading dashboard...</div>;
+    if (loading) return <div className="loader">Loading Dashboard...</div>;
 
     const topRec = recommendations.length > 0 ? recommendations[0] : null;
 
     return (
-        <>
-            <VideoBackground />
+        <div className="dashboard-page">
+            <Navbar />
             <div className="container">
-                <div className="dashboard-header">
-                    <div className="welcome-section">
-                        <div>
-                            <h1>Welcome back!</h1>
-                            <p style={{ fontSize: '18px', opacity: 0.9 }}>{user.email}</p>
-                        </div>
-                        <button className="logout-btn" onClick={handleLogout}>Logout</button>
-                    </div>
-                </div>
+                <header className="dashboard-header" style={{ margin: '40px 0' }}>
+                    <h1>Welcome, {user.name}</h1>
+                    <p className="text-muted">Your career journey at a glance.</p>
+                </header>
 
-                {incompleteProfile && (
-                    <div className="profile-incomplete glass-card">
-                        <strong>⚠️ Complete Your Profile</strong>
-                        <p>Please complete your profile to get personalized career recommendations.</p>
-                        <button className="btn btn-primary" onClick={() => navigate('/student-profile')}>
-                            Complete Profile
-                        </button>
-                    </div>
-                )}
-
-                <div className="stats-grid">
-                    <div className="stat-card">
-                        <div className="stat-value">{profile?.degree || '-'}</div>
-                        <div className="stat-label">Current Degree</div>
-                    </div>
-                    <div className="stat-card">
-                        <div className="stat-value">{profile?.graduation_year || '-'}</div>
-                        <div className="stat-label">Graduation Year</div>
-                    </div>
-                    <div className="stat-card">
-                        <div className="stat-value">{profile?.interests ? profile.interests.split(',')[0] : '-'}</div>
-                        <div className="stat-label">Dream Job / Interest</div>
-                    </div>
-                </div>
-
-                <div className="card glass-card">
-                    <h2>🎯 Your Career Recommendation</h2>
-                    <div id="recommendationText">
-                        {incompleteProfile ? (
-                            <p style={{ color: '#aaa' }}>Complete your profile to get recommendations</p>
-                        ) : topRec ? (
-                            <div className="recommendation-card">
-                                <span className="match-badge" style={{ background: topRec.fitnessTag?.color || '#28a745' }}>
-                                    {topRec.matchScore}% Match - {topRec.fitnessTag?.label || 'Match'}
-                                </span>
-                                <h3 style={{ margin: '15px 0' }}>{topRec.roleName}</h3>
-                                <p style={{ color: '#ddd', marginBottom: '15px' }}>{topRec.description}</p>
-
-                                <div style={{ display: 'flex', gap: '20px', margin: '15px 0' }}>
-                                    <div><strong>💰 Salary:</strong> ₹{(topRec.salaryRange?.min / 100000).toFixed(1)}-{(topRec.salaryRange?.max / 100000).toFixed(1)}L</div>
-                                    <div><strong>📈 Growth:</strong> {topRec.growthRate}</div>
-                                    <div><strong>🏢 Openings:</strong> {topRec.totalOpenings}+</div>
-                                </div>
-
-                                <div style={{ marginTop: '20px' }}>
-                                    <strong>Matched Skills: </strong>
-                                    {topRec.matchedSkills?.map((skill, i) => (
-                                        <span key={i} className="badge badge-success">{skill}</span>
-                                    ))}
-                                </div>
-
-                                {topRec.roadmap?.skillsToLearn?.length > 0 && (
-                                    <div style={{ marginTop: '15px' }}>
-                                        <strong>Skills to Learn: </strong>
-                                        {topRec.roadmap.skillsToLearn.slice(0, 5).map((skill, i) => (
-                                            <span key={i} className="badge badge-warning">{skill}</span>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        ) : (
-                            <div>
-                                <p style={{ color: '#aaa' }}>No recommendations yet.</p>
-                                <button className="btn btn-primary" onClick={handleGenerateRecommendations}>Generate Recommendations</button>
+                <div className="dashboard-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '32px' }}>
+                    <div className="main-content">
+                        {incompleteProfile && (
+                            <div className="alert-box glass-panel" style={{ padding: '24px', marginBottom: '32px', background: 'rgba(235, 166, 35, 0.1)', border: '1px solid #EBA623' }}>
+                                <h3 style={{ color: '#EBA623' }}>Profile Incomplete</h3>
+                                <p>Please complete your profile details to receive personalized career recommendations.</p>
+                                <button className="btn-primary" onClick={() => navigate('/student-profile')} style={{ marginTop: '16px' }}>Complete Profile</button>
                             </div>
                         )}
+
+                        <section className="recommendation-hero glass-panel" style={{ padding: '32px', marginBottom: '40px' }}>
+                            <h2>Top Career Match</h2>
+                            {topRec ? (
+                                <div style={{ marginTop: '24px' }}>
+                                    <div className="match-score" style={{ fontSize: '1.2rem', color: 'var(--primary)', fontWeight: 'bold' }}>{topRec.matchScore}% Match Score</div>
+                                    <h3 style={{ fontSize: '2.5rem', margin: '16px 0' }}>{topRec.roleName}</h3>
+                                    <p className="text-muted" style={{ fontSize: '1.1rem', marginBottom: '24px' }}>{topRec.description}</p>
+                                    <button className="btn-primary" onClick={() => navigate('/ai-results')}>View Detailed Roadmap</button>
+                                </div>
+                            ) : (
+                                <p className="text-muted" style={{ marginTop: '20px' }}>No recommendations yet. Make sure your profile is updated.</p>
+                            )}
+                        </section>
+
+                        <section className="achievement-sharing">
+                            <h2 style={{ marginBottom: '24px' }}>Share Achievement</h2>
+                            <CreateAchievement onPostCreated={() => window.location.reload()} />
+                        </section>
+                    </div>
+
+                    <div className="sidebar">
+                        <section className="mentor-discovery-section" style={{ marginBottom: '40px' }}>
+                            <MentorDiscovery />
+                        </section>
+
+                        <section className="active-feed">
+                            <h2 style={{ marginBottom: '24px' }}>Global Feed</h2>
+                            <ProfessionalFeed />
+                        </section>
                     </div>
                 </div>
-
-                <div className="grid grid-2" style={{ marginTop: '20px' }}>
-                    <button className="btn btn-primary" onClick={() => navigate('/student-profile')}>
-                        Edit Profile
-                    </button>
-                    <button className="btn btn-success" onClick={() => navigate('/ai-results')}>
-                        View All Recommendations
-                    </button>
-                </div>
             </div>
-        </>
+        </div>
     );
 };
 

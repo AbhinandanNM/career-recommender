@@ -14,22 +14,22 @@ router.post('/profile', authMiddleware, roleMiddleware('student'), async (req, r
         } = req.body;
 
         const profileData = {
-            first_name: firstName,
-            last_name: lastName,
+            firstName,
+            lastName,
             phone,
             college,
             degree,
             branch,
-            graduation_year: graduationYear,
-            current_semester: currentSemester,
+            graduationYear,
+            currentSemester,
             cgpa,
-            skills, // Assuming array is passed, or we handle it if string
+            skills,
             interests,
             internships,
             projects,
-            resume_url: resumeUrl,
-            linkedin_url: linkedinUrl,
-            github_url: githubUrl
+            resumeUrl,
+            linkedinUrl,
+            githubUrl
         };
 
         // Handle stringified skills if they come as string
@@ -79,10 +79,17 @@ router.get('/profile/:id', authMiddleware, async (req, res) => {
         // We return: { ...profile, name: user.name, email: user.email }
 
         const profileObj = profile.toObject();
-        profileObj.name = profile.user.name;
-        profileObj.email = profile.user.email;
-        delete profileObj.user; // Remove nested object if we want exact SQL shape match, but typical logic might expect it differently? 
-        // Wait, original SQL: `const profile = profiles[0]`. `profile.name` existed.
+        if (profile.user) {
+            profileObj.name = profile.user.name;
+            profileObj.email = profile.user.email;
+            profileObj.avatar = profile.user.avatar; // Ensure avatar is passed
+            profileObj.display_avatar = profile.user.display_avatar;
+        } else {
+            console.warn(`Orphaned profile found for studentId: ${studentId}`);
+            profileObj.name = 'Unknown Student';
+            profileObj.email = '';
+        }
+        delete profileObj.user;
         // So yes, flatten.
 
         res.json({

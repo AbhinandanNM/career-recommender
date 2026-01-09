@@ -1,0 +1,46 @@
+.mentor-discovery {
+    margin-top: 24px;
+}
+
+.mentor-mini-card {
+    transition: all 0.3s ease;
+    border: 1px solid var(--glass-border);
+}
+
+.mentor-mini-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.mentor-mini-card img {
+    object-fit: cover;
+    border: 2px solid var(--glass-border);
+}
+
+.mentor-mini-card .btn-primary {
+    background: var(--primary);
+    color: #000;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.mentor-mini-card .btn-primary:hover {
+    opacity: 0.9;
+}
+
+.mentor-mini-card .btn-secondary {
+    background: transparent;
+    color: var(--text-main);
+    border: 1px solid var(--glass-border);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.mentor-mini-card .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--text-muted);
+}

@@ -1,106 +1,63 @@
 import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import VideoBackground from '../components/VideoBackground';
+import Navbar from '../components/Navbar';
 import './Home.css';
 
 const Home = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
 
-    const getDashboardUrl = (role) => {
-        switch (role) {
-            case 'student': return '/dashboard';
-            case 'mentor': return '/mentor-profile';
-            case 'placement_officer': return '/placement-search';
-            default: return '/dashboard';
-        }
-    };
-
     useEffect(() => {
         if (user) {
-            navigate(getDashboardUrl(user.role));
+            if (user.role === 'student') navigate('/dashboard');
+            else if (user.role === 'mentor') navigate('/mentor-dashboard');
+            else if (user.role === 'placement_officer') navigate('/placement-dashboard');
         }
     }, [user, navigate]);
 
+    const features = [
+        {
+            title: "Local AI Insights",
+            desc: "Smart career recommendations based on your unique academic profile and skills."
+        },
+        {
+            title: "Professional Mentorship",
+            desc: "Connect with verified mentors to guide your career growth and decision making."
+        },
+        {
+            title: "Achievement Tracking",
+            desc: "Build a professional portfolio by documenting your projects and certifications."
+        }
+    ];
+
     return (
-        <>
-            <VideoBackground />
-            <div className="container">
-                <div className="hero-section glass-card">
-                    <div className="hero-title">🎓 Career Recommender System</div>
-                    <div className="hero-subtitle">
-                        AI-Powered Career Guidance for Students<br />
-                        Connect with Mentors • Get Personalized Recommendations • Find Your Dream Job
-                    </div>
-                    <div className="cta-buttons">
-                        <button className="btn btn-primary btn-large" onClick={() => navigate('/login')}>
-                            Login
-                        </button>
-                        <button className="btn btn-accent btn-large" onClick={() => navigate('/register')}>
-                            Get Started
-                        </button>
+        <div className="home-page">
+            <Navbar />
+            <section className="hero-section container">
+                <div className="hero-content" style={{ textAlign: 'center', margin: '100px 0' }}>
+                    <h1 className="glitch-text" data-text="Career Recommender System" style={{ fontSize: '4rem', fontWeight: '800', marginBottom: '24px' }}>Career Recommender System</h1>
+                    <p className="hero-subtitle" style={{ fontSize: '1.5rem', color: 'var(--text-muted)', maxWidth: '800px', margin: '0 auto 48px' }}>
+                        Empowering students with data-driven career paths and professional mentorship.
+                    </p>
+                    <div className="hero-actions" style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
+                        <Link to="/register" className="btn-primary btn-large" style={{ padding: '16px 40px' }}>Get Started</Link>
+                        <Link to="/login" className="btn-secondary btn-large" style={{ padding: '16px 40px' }}>Login</Link>
                     </div>
                 </div>
+            </section>
 
-                <div className="features-grid">
-                    <div className="feature-card glass-card">
-                        <div className="feature-icon">🤖</div>
-                        <div className="feature-title">AI Recommendations</div>
-                        <div className="feature-desc">
-                            Get personalized career recommendations based on your skills, interests, and academic profile
+            <section className="features container" style={{ paddingBottom: '100px' }}>
+                <div className="grid grid-3" style={{ gap: '32px' }}>
+                    {features.map((f, i) => (
+                        <div key={i} className="feature-card glass-panel" style={{ padding: '40px' }}>
+                            <h3 style={{ fontSize: '1.2rem', marginBottom: '16px', color: 'var(--primary)' }}>{f.title}</h3>
+                            <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>{f.desc}</p>
                         </div>
-                    </div>
-
-                    <div className="feature-card glass-card">
-                        <div className="feature-icon">👨‍🏫</div>
-                        <div className="feature-title">Expert Mentors</div>
-                        <div className="feature-desc">
-                            Connect with industry professionals and get guidance for your career path
-                        </div>
-                    </div>
-
-                    <div className="feature-card glass-card">
-                        <div className="feature-icon">🗺️</div>
-                        <div className="feature-title">Learning Roadmap</div>
-                        <div className="feature-desc">
-                            Get detailed roadmaps with skills to learn, certifications, and estimated timelines
-                        </div>
-                    </div>
-
-                    <div className="feature-card glass-card">
-                        <div className="feature-icon">💼</div>
-                        <div className="feature-title">Placement Support</div>
-                        <div className="feature-desc">
-                            Placement officers can search and connect with qualified candidates instantly
-                        </div>
-                    </div>
-
-                    <div className="feature-card glass-card">
-                        <div className="feature-icon">📊</div>
-                        <div className="feature-title">Match Scoring</div>
-                        <div className="feature-desc">
-                            Advanced algorithms analyze your profile and provide accurate job match scores
-                        </div>
-                    </div>
-
-                    <div className="feature-card glass-card">
-                        <div className="feature-icon">💬</div>
-                        <div className="feature-title">Messaging</div>
-                        <div className="feature-desc">
-                            Direct communication between students, mentors, and placement officers
-                        </div>
-                    </div>
+                    ))}
                 </div>
-
-                <div style={{ textAlign: 'center', padding: '40px 0' }}>
-                    <h2 style={{ marginBottom: '20px' }}>Ready to Find Your Perfect Career?</h2>
-                    <button className="btn btn-primary btn-large" onClick={() => navigate('/register')}>
-                        Create Free Account →
-                    </button>
-                </div>
-            </div>
-        </>
+            </section>
+        </div>
     );
 };
 

@@ -1,0 +1,545 @@
+[
+    {
+        "role_name": "Frontend Developer",
+        "description": "Build interactive and responsive user interfaces using modern web technologies.",
+        "required_skills": [
+            "HTML",
+            "CSS",
+            "JavaScript",
+            "React",
+            "Vue",
+            "Angular"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "BCA",
+            "MCA"
+        ],
+        "preferred_cgpa": 6.5,
+        "salary_min": 400000,
+        "salary_max": 1000000,
+        "growth_rate": "High",
+        "total_openings": 2500,
+        "industry": "Software Development"
+    },
+    {
+        "role_name": "Backend Engineer",
+        "description": "Design and optimize server-side logic, databases, and APIs.",
+        "required_skills": [
+            "Java",
+            "Node.js",
+            "Python",
+            "SQL",
+            "MongoDB",
+            "Redis"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "MCA"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 600000,
+        "salary_max": 1400000,
+        "growth_rate": "High",
+        "total_openings": 2000,
+        "industry": "Software Development"
+    },
+    {
+        "role_name": "Full Stack Developer",
+        "description": "End-to-end web application development handling both frontend and backend.",
+        "required_skills": [
+            "React",
+            "Node.js",
+            "MongoDB",
+            "Express",
+            "AWS",
+            "Git"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "MCA"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 700000,
+        "salary_max": 1600000,
+        "growth_rate": "Very High",
+        "total_openings": 1500,
+        "industry": "Software Development"
+    },
+    {
+        "role_name": "DevOps Engineer",
+        "description": "Streamline deployment pipelines and manage cloud infrastructure.",
+        "required_skills": [
+            "Docker",
+            "Kubernetes",
+            "AWS",
+            "Jenkins",
+            "Linux",
+            "Terraform"
+        ],
+        "required_degrees": [
+            "B.Tech"
+        ],
+        "preferred_cgpa": 6.8,
+        "salary_min": 800000,
+        "salary_max": 1800000,
+        "growth_rate": "High",
+        "total_openings": 1000,
+        "industry": "Cloud Computing"
+    },
+    {
+        "role_name": "Data Scientist",
+        "description": "Extract insights from complex data using statistical methods and ML algorithms.",
+        "required_skills": [
+            "Python",
+            "R",
+            "Machine Learning",
+            "Pandas",
+            "Scikit-learn",
+            "SQL"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "M.Sc",
+            "Statistics"
+        ],
+        "preferred_cgpa": 7.5,
+        "salary_min": 900000,
+        "salary_max": 2000000,
+        "growth_rate": "Very High",
+        "total_openings": 1200,
+        "industry": "Data Science"
+    },
+    {
+        "role_name": "Data Analyst",
+        "description": "Analyze business data to support decision-making processes.",
+        "required_skills": [
+            "Excel",
+            "SQL",
+            "Tableau",
+            "PowerBI",
+            "Python"
+        ],
+        "required_degrees": [
+            "B.Com",
+            "B.Tech",
+            "BBA"
+        ],
+        "preferred_cgpa": 6.5,
+        "salary_min": 500000,
+        "salary_max": 1000000,
+        "growth_rate": "Steady",
+        "total_openings": 3000,
+        "industry": "Data Analytics"
+    },
+    {
+        "role_name": "Machine Learning Engineer",
+        "description": "Build and deploy scalable machine learning models.",
+        "required_skills": [
+            "Python",
+            "TensorFlow",
+            "PyTorch",
+            "Deep Learning",
+            "AWS SageMaker"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "M.Tech"
+        ],
+        "preferred_cgpa": 8.0,
+        "salary_min": 1000000,
+        "salary_max": 2500000,
+        "growth_rate": "Exponential",
+        "total_openings": 600,
+        "industry": "Artificial Intelligence"
+    },
+    {
+        "role_name": "Cyber Security Analyst",
+        "description": "Protect organizational networks and data from cyber threats.",
+        "required_skills": [
+            "Network Security",
+            "Ethical Hacking",
+            "Linux",
+            "Firewalls",
+            "Cryptography"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "Cyber Security"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 700000,
+        "salary_max": 1500000,
+        "growth_rate": "Very High",
+        "total_openings": 800,
+        "industry": "Information Security"
+    },
+    {
+        "role_name": "Cloud Architect",
+        "description": "Design secure and scalable cloud computing strategies.",
+        "required_skills": [
+            "AWS",
+            "Azure",
+            "Google Cloud",
+            "Microservices",
+            "System Design"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "M.Tech"
+        ],
+        "preferred_cgpa": 7.5,
+        "salary_min": 1200000,
+        "salary_max": 3000000,
+        "growth_rate": "High",
+        "total_openings": 500,
+        "industry": "Cloud Computing"
+    },
+    {
+        "role_name": "Mobile App Developer (iOS)",
+        "description": "Create high-performance applications for the Apple ecosystem.",
+        "required_skills": [
+            "Swift",
+            "Objective-C",
+            "iOS SDK",
+            "Xcode"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "BCA"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 600000,
+        "salary_max": 1400000,
+        "growth_rate": "Steady",
+        "total_openings": 800,
+        "industry": "Mobile Development"
+    },
+    {
+        "role_name": "Mobile App Developer (Android)",
+        "description": "Design and build advanced applications for the Android platform.",
+        "required_skills": [
+            "Kotlin",
+            "Java",
+            "Android Studio",
+            "XML",
+            "Firebase"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "BCA"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 500000,
+        "salary_max": 1200000,
+        "growth_rate": "Steady",
+        "total_openings": 1500,
+        "industry": "Mobile Development"
+    },
+    {
+        "role_name": "QA Automation Engineer",
+        "description": "Design automated tests to ensure software quality.",
+        "required_skills": [
+            "Selenium",
+            "Java",
+            "Python",
+            "TestNG",
+            "JIRA"
+        ],
+        "required_degrees": [
+            "B.Tech"
+        ],
+        "preferred_cgpa": 6.5,
+        "salary_min": 500000,
+        "salary_max": 1100000,
+        "growth_rate": "Steady",
+        "total_openings": 1000,
+        "industry": "Software Testing"
+    },
+    {
+        "role_name": "Product Manager",
+        "description": "Drive product strategy and roadmap execution.",
+        "required_skills": [
+            "Agile",
+            "Scrum",
+            "User Research",
+            "Wireframing",
+            "Roadmapping"
+        ],
+        "required_degrees": [
+            "MBA",
+            "B.Tech"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 900000,
+        "salary_max": 2200000,
+        "growth_rate": "High",
+        "total_openings": 600,
+        "industry": "Product Management"
+    },
+    {
+        "role_name": "UX/UI Designer",
+        "description": "Design intuitive and aesthetically pleasing digital experiences.",
+        "required_skills": [
+            "Figma",
+            "Adobe XD",
+            "Prototyping",
+            "User Research",
+            "Wireframing"
+        ],
+        "required_degrees": [
+            "B.Des",
+            "B.Tech",
+            "Certification"
+        ],
+        "preferred_cgpa": 6.0,
+        "salary_min": 450000,
+        "salary_max": 1200000,
+        "growth_rate": "High",
+        "total_openings": 1200,
+        "industry": "Design"
+    },
+    {
+        "role_name": "Blockchain Developer",
+        "description": "Develop decentralized applications and smart contracts.",
+        "required_skills": [
+            "Solidity",
+            "Ethereum",
+            "Smart Contracts",
+            "Web3.js",
+            "Cryptography"
+        ],
+        "required_degrees": [
+            "B.Tech"
+        ],
+        "preferred_cgpa": 7.5,
+        "salary_min": 800000,
+        "salary_max": 2500000,
+        "growth_rate": "Niche/High",
+        "total_openings": 300,
+        "industry": "Blockchain"
+    },
+    {
+        "role_name": "Embedded Systems Engineer",
+        "description": "Program low-level hardware and microcontrollers.",
+        "required_skills": [
+            "C",
+            "C++",
+            "Microcontrollers",
+            "RTOS",
+            "IoT"
+        ],
+        "required_degrees": [
+            "B.Tech (ECE/EEE)"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 500000,
+        "salary_max": 1200000,
+        "growth_rate": "Steady",
+        "total_openings": 900,
+        "industry": "Electronics"
+    },
+    {
+        "role_name": "Network Engineer",
+        "description": "Manage and maintain enterprise network infrastructure.",
+        "required_skills": [
+            "Cisco",
+            "Routing",
+            "Switching",
+            "TCP/IP",
+            "Firewalls"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "CCNA"
+        ],
+        "preferred_cgpa": 6.5,
+        "salary_min": 400000,
+        "salary_max": 900000,
+        "growth_rate": "Moderate",
+        "total_openings": 1500,
+        "industry": "Networking"
+    },
+    {
+        "role_name": "System Administrator",
+        "description": "Ensure uptime and reliability of server systems.",
+        "required_skills": [
+            "Linux",
+            "Windows Server",
+            "Bash Scripting",
+            "Active Directory"
+        ],
+        "required_degrees": [
+            "BCA",
+            "B.Tech"
+        ],
+        "preferred_cgpa": 6.0,
+        "salary_min": 350000,
+        "salary_max": 800000,
+        "growth_rate": "Moderate",
+        "total_openings": 2000,
+        "industry": "IT Operations"
+    },
+    {
+        "role_name": "Game Developer",
+        "description": "Design and build interactive video games.",
+        "required_skills": [
+            "Unity",
+            "C#",
+            "Unreal Engine",
+            "C++",
+            "3D Math"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "B.Sc (Animation)"
+        ],
+        "preferred_cgpa": 6.5,
+        "salary_min": 400000,
+        "salary_max": 1000000,
+        "growth_rate": "High",
+        "total_openings": 500,
+        "industry": "Gaming"
+    },
+    {
+        "role_name": "Technical Writer",
+        "description": "Create Clear documentation for technical products.",
+        "required_skills": [
+            "Technical Writing",
+            "Documentation",
+            "API Documentation",
+            "English"
+        ],
+        "required_degrees": [
+            "B.A (English)",
+            "B.Tech"
+        ],
+        "preferred_cgpa": 6.0,
+        "salary_min": 400000,
+        "salary_max": 900000,
+        "growth_rate": "Steady",
+        "total_openings": 700,
+        "industry": "Technical Comm"
+    },
+    {
+        "role_name": "Sales Engineer",
+        "description": "Sell complex technical products to businesses.",
+        "required_skills": [
+            "Sales",
+            "Communication",
+            "Technical Knowledge",
+            "Negotiation"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "MBA"
+        ],
+        "preferred_cgpa": 6.5,
+        "salary_min": 500000,
+        "salary_max": 1500000,
+        "growth_rate": "High",
+        "total_openings": 1200,
+        "industry": "Sales"
+    },
+    {
+        "role_name": "Digital Marketing Specialist",
+        "description": "Promote products online through SEO, SEM, and social media.",
+        "required_skills": [
+            "SEO",
+            "Google Analytics",
+            "Content Marketing",
+            "Social Media"
+        ],
+        "required_degrees": [
+            "BBA",
+            "MBA",
+            "Any"
+        ],
+        "preferred_cgpa": 6.0,
+        "salary_min": 350000,
+        "salary_max": 900000,
+        "growth_rate": "High",
+        "total_openings": 3500,
+        "industry": "Marketing"
+    },
+    {
+        "role_name": "Database Administrator",
+        "description": "Manage, backup, and secure organizational data.",
+        "required_skills": [
+            "Oracle",
+            "SQL Server",
+            "Backup/Recovery",
+            "Performance Tuning"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "MCA"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 600000,
+        "salary_max": 1300000,
+        "growth_rate": "Moderate",
+        "total_openings": 600,
+        "industry": "Data Management"
+    },
+    {
+        "role_name": "Site Reliability Engineer (SRE)",
+        "description": "Ensure scalable and highly reliable software systems.",
+        "required_skills": [
+            "Python",
+            "Go",
+            "Cloud",
+            "Monitoring",
+            "Linux"
+        ],
+        "required_degrees": [
+            "B.Tech"
+        ],
+        "preferred_cgpa": 7.5,
+        "salary_min": 1000000,
+        "salary_max": 2200000,
+        "growth_rate": "High",
+        "total_openings": 400,
+        "industry": "IT Operations"
+    },
+    {
+        "role_name": "AR/VR Developer",
+        "description": "Create immersive augmented and virtual reality experiences.",
+        "required_skills": [
+            "Unity",
+            "C#",
+            "3D Modeling",
+            "ARKit",
+            "ARCore"
+        ],
+        "required_degrees": [
+            "B.Tech"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 600000,
+        "salary_max": 1500000,
+        "growth_rate": "Emerging",
+        "total_openings": 200,
+        "industry": "Immersive Tech"
+    },
+    {
+        "role_name": "Business Analyst",
+        "description": "Bridge the gap between IT and business using data analytics.",
+        "required_skills": [
+            "Requirements Gathering",
+            "SQL",
+            "Excel",
+            "Data Visualization"
+        ],
+        "required_degrees": [
+            "B.Tech",
+            "MBA"
+        ],
+        "preferred_cgpa": 7.0,
+        "salary_min": 600000,
+        "salary_max": 1400000,
+        "growth_rate": "High",
+        "total_openings": 2000,
+        "industry": "Consulting"
+    }
+]
